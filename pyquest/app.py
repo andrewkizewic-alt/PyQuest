@@ -97,7 +97,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("PyQuest: Learn Python")
         self.setWindowIcon(make_icon())
         self.resize(1360, 860)
-        self.setMinimumSize(1050, 680)
+        self.setMinimumSize(1140, 680)
         c = appctx.ctx()
         c.toast.connect(self.show_toast)
 
