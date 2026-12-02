@@ -163,7 +163,9 @@ class ChallengeStep(QWidget):
         self.success.hide()
         ll.addWidget(self.success)
         ll.addStretch(1)
-        split.addWidget(scroll_wrap(left))
+        left_area = scroll_wrap(left)
+        left_area.setMinimumWidth(260)
+        split.addWidget(left_area)
 
         # right: editor + output
         right = QWidget()
@@ -175,11 +177,10 @@ class ChallengeStep(QWidget):
         self.hint_btn = button("💡 Hint", on_click=self.show_hint)
         self.solution_btn = button("Show solution", on_click=self.show_solution)
         reset_btn = button("↺", on_click=self.reset, tip="Reset to the starter code")
-        rl.addLayout(hrow(self.check_btn, self.run_btn, self.hint_btn, None,
-                          self.solution_btn, reset_btn))
+        rl.addLayout(hrow(self.check_btn, self.run_btn, self.hint_btn, None))
         self.browser_btn = button("🌐  Open in browser", on_click=lambda: show_in_browser(self.files, self.output),
                                   tip="See this page in your web browser")
-        rl.addLayout(hrow(self.browser_btn, None))
+        rl.addLayout(hrow(self.browser_btn, None, self.solution_btn, reset_btn))
         vsplit = QSplitter(Qt.Orientation.Vertical)
         self.editor = CodeEditor(font_size=ctx().font_size)
         self.editor.run_requested.connect(self.run)
@@ -191,7 +192,9 @@ class ChallengeStep(QWidget):
         vsplit.setSizes([320, 200])
         rl.addWidget(vsplit, 1)
         split.addWidget(right)
-        split.setSizes([440, 560])
+        left.setMinimumWidth(240)
+        split.setChildrenCollapsible(False)
+        split.setSizes([420, 580])
         lay.addWidget(split, 1)
 
         ctx().font_size_changed.connect(self.editor.set_font_size)

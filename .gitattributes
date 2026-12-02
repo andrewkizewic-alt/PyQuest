@@ -4,3 +4,4 @@
 *.toml text eol=lf
 *.bat text eol=crlf
 *.ico binary
+*.icns binary

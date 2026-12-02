@@ -131,6 +131,7 @@ QTreeWidget, QListWidget {{
 }}
 QTreeWidget::item, QListWidget::item {{ padding: 6px 4px; border-radius: 6px; }}
 QTreeWidget::item:selected, QListWidget::item:selected {{ background: {C.PANEL_2}; color: {C.TEXT}; }}
+QTreeWidget {{ show-decoration-selected: 0; selection-background-color: transparent; }}
 QTreeWidget::item:hover, QListWidget::item:hover {{ background: {C.LINE_HL}; }}
 
 QProgressBar {{

@@ -47,6 +47,18 @@ for lesson_id, step in (("u1_hello", 0), ("u16_tour", 0), ("u18_job_bug", 3), ("
     learn.lesson_page.go_step(step)
     snap(f"{lesson_id}_{step}")
 
+for game in ("predict", "bugs", "parsons", "speed"):
+    win.go("games")
+    win.screens["games"].play(game)
+    snap(f"game_{game}")
+    win.screens["games"].games[game]._quit()
+win.resize(1050, 680)   # the smallest the window goes
+win.go("learn")
+learn.open_lesson("u18_job_bug")
+learn.lesson_page.go_step(3)
+snap("smallest")
+win.resize(1400, 880)
+
 # a real window, through the Run button
 learn.open_lesson("u19_buttons")
 learn.lesson_page.go_step(1)

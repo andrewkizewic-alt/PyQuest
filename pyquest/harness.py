@@ -105,11 +105,20 @@ def prepare_windows(hidden):
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     elif sys.platform == "darwin" and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         _bring_mac_windows_forward()
+    try:
+        from PySide6 import QtCore, QtWidgets
+    except ImportError:
+        return click_errors
+
+    def on_qt_message(kind, context, message):
+        if not (context.category or "").startswith("qt."):
+            sys.stderr.write(message + "\n")
+            sys.stderr.flush()
+        if kind == QtCore.QtMsgType.QtFatalMsg:
+            os._exit(1)     # otherwise the computer says the program "quit unexpectedly"
+
+    QtCore.qInstallMessageHandler(on_qt_message)
     if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
-        try:
-            from PySide6 import QtCore, QtWidgets
-        except ImportError:
-            return click_errors
         QtCore.QCoreApplication.exec = lambda *a: 0
         QtWidgets.QApplication.exec = lambda *a: 0
         QtWidgets.QDialog.exec = lambda *a: 1

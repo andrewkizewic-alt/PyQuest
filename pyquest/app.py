@@ -5,41 +5,25 @@ from __future__ import annotations
 import os
 import sys
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QIcon, QKeySequence, QPainter, QPainterPath, QPixmap, QShortcut
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QDialog, QDoubleSpinBox,
                                QFormLayout, QHBoxLayout, QMainWindow, QMessageBox, QProgressBar,
                                QSpinBox, QStackedWidget, QVBoxLayout, QWidget)
 
 from . import __version__, appctx
 from .content import library
+from .logo import icon_pixmap, snake_pixmap
 from .progress import Progress, level_title
 from .theme import C, stylesheet, ui_font
 from .widgets.common import Toast, button, hrow, label
 
 
-def make_icon(size: int = 256) -> QIcon:
-    pm = QPixmap(size, size)
-    pm.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pm)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    path = QPainterPath()
-    path.addRoundedRect(QRectF(8, 8, size - 16, size - 16), size * 0.22, size * 0.22)
-    p.fillPath(path, QColor(C.ACCENT_DARK))
-    inner = QPainterPath()
-    inner.addRoundedRect(QRectF(size * 0.1, size * 0.1, size * 0.8, size * 0.8), size * 0.18, size * 0.18)
-    p.fillPath(inner, QColor(C.BG))
-    f = QFont(ui_font().family(), int(size * 0.3))
-    f.setBold(True)
-    p.setFont(f)
-    p.setPen(QColor(C.YELLOW))
-    p.drawText(QRectF(0, -size * 0.04, size, size), Qt.AlignmentFlag.AlignCenter, "Py")
-    p.setPen(QColor(C.ACCENT))
-    f.setPointSize(int(size * 0.11))
-    p.setFont(f)
-    p.drawText(QRectF(0, size * 0.58, size, size * 0.25), Qt.AlignmentFlag.AlignCenter, "QUEST")
-    p.end()
-    return QIcon(pm)
+def make_icon() -> QIcon:
+    icon = QIcon()
+    for size in (16, 24, 32, 48, 64, 128, 256):
+        icon.addPixmap(icon_pixmap(size))
+    return icon
 
 
 class SettingsDialog(QDialog):
@@ -129,8 +113,10 @@ class MainWindow(QMainWindow):
         sl = QVBoxLayout(side)
         sl.setContentsMargins(12, 18, 12, 16)
         sl.setSpacing(4)
-        logo = label("🐍 PyQuest", "Logo", wrap=False)
-        sl.addWidget(logo)
+        snake = label("", wrap=False)
+        snake.setPixmap(snake_pixmap(40, self.devicePixelRatioF()))
+        snake.setFixedSize(44, 40)
+        sl.addLayout(hrow(snake, label("PyQuest", "Logo", wrap=False), None, spacing=4))
         sl.addSpacing(14)
         self.nav_group = QButtonGroup(self)
         self.nav_buttons = {}
@@ -229,6 +215,12 @@ def build_app(argv=None) -> tuple[QApplication, MainWindow]:
     app.setApplicationVersion(__version__)
     app.setStyle("Fusion")
     app.setFont(ui_font())
+    if sys.platform == "darwin":
+        # A Mac gives each kind of widget its own, larger font. Use ours everywhere.
+        for kind in ("QLabel", "QPushButton", "QCheckBox", "QRadioButton", "QToolButton",
+                     "QAbstractItemView", "QListView", "QHeaderView", "QMenu", "QMessageBox",
+                     "QTipLabel"):
+            app.setFont(ui_font(), kind)
     app.setStyleSheet(stylesheet())
     app.setWindowIcon(make_icon())
     appctx.init(Progress(), library())

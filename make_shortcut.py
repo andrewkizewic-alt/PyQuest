@@ -12,13 +12,15 @@ HERE = Path(__file__).resolve().parent
 
 
 def make_ico() -> Path:
+    """Draw the app icon for Windows (.ico) and Mac (.icns)."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtGui import QGuiApplication
     app = QGuiApplication.instance() or QGuiApplication(sys.argv)  # noqa: F841 (needed for painting)
     sys.path.insert(0, str(HERE))
-    from pyquest.app import make_icon
+    from pyquest.logo import save_icns, save_ico
     ico = HERE / "pyquest.ico"
-    make_icon(256).pixmap(256, 256).save(str(ico), "ICO")
+    save_ico(ico)
+    save_icns(HERE / "pyquest.icns")
     return ico
 
 

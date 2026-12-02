@@ -130,6 +130,7 @@ def test_window_programs_are_recognised():
 def test_missing_qapplication_is_explained():
     r = run_blocking("from PySide6.QtWidgets import QLabel\nQLabel('x')")
     assert explain(r.stderr) and "app" in explain(r.stderr).title.lower(), r.stderr
+    assert r.returncode == 1, "it should stop tidily, not crash"
 
 
 def test_must_use_keeps_css_colors():

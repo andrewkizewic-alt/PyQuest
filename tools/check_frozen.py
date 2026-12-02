@@ -2,6 +2,8 @@
 
     python tools/check_frozen.py dist/PyQuest/PyQuest.exe
     python tools/check_frozen.py dist/PyQuest.app/Contents/MacOS/PyQuest
+
+Add --quick to only check that it opens and runs programs.
 """
 
 import os
@@ -74,15 +76,16 @@ def check_starts(app: str) -> None:
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--quick"]
+    if len(args) != 1:
         print(__doc__)
         return 2
-    app = str(Path(sys.argv[1]).resolve())
+    app = str(Path(args[0]).resolve())
     runner.harness_command = lambda mode="run": [app, runner.HARNESS_FLAG, mode]
     started = time.time()
     check_starts(app)
     check_programs()
-    count = check_solutions()
+    count = 0 if "--quick" in sys.argv else check_solutions()
     print(f"Checked {count} solutions in {time.time() - started:.0f} seconds. "
           f"Problems: {len(problems) or 'none'}")
     return 1 if problems else 0

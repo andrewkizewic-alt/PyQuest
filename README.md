@@ -2,7 +2,16 @@
 
 A desktop app for learning Python from scratch: lessons, a live code editor, and games.
 
-## Start it
+## Install it
+
+Get the newest version from the [Releases page](https://github.com/andrewkizewic-alt/PyQuest/releases):
+
+- **Windows:** `PyQuest-Setup.exe`
+- **Mac (M1 or newer):** `PyQuest-Mac-AppleSilicon.pkg`
+
+You don't need to install Python.
+
+## Run it from the code
 
 - Double-click **`run.bat`**, or the **PyQuest** shortcut on your Desktop / Start Menu
 - On a Mac, double-click **`run.command`**. It needs Python 3.11 or newer from python.org, and sets itself up the first time. See **MAC.md** for the Mac app

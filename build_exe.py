@@ -38,7 +38,7 @@ def check_code() -> None:
 
 def main() -> None:
     check_code()
-    icon = HERE / "pyquest.ico"
+    icon = HERE / ("pyquest.icns" if sys.platform == "darwin" else "pyquest.ico")
     if not icon.exists():
         subprocess.run([sys.executable, str(HERE / "make_shortcut.py"), "--icon-only"], check=True)
     sep = ";" if sys.platform == "win32" else ":"

@@ -1,4 +1,4 @@
-# Tests and builds PyQuest for Windows and Mac on GitHub's computers.
+# Tests PyQuest and builds its installers for Windows and Mac on GitHub's computers.
 # It only runs when you start it: Actions tab > Build PyQuest > Run workflow.
 name: Build PyQuest
 
@@ -7,6 +7,10 @@ on:
     inputs:
       intel_mac:
         description: "Also build for older Intel Macs"
+        type: boolean
+        default: false
+      draft_release:
+        description: "Put the installers in a draft release (only you can see it until you publish it)"
         type: boolean
         default: false
 
@@ -29,10 +33,20 @@ jobs:
         run: python build_exe.py
       - name: Check the finished app
         run: python tools/check_frozen.py dist/PyQuest/PyQuest.exe
+      - name: Get Inno Setup
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup --yes --no-progress }
+      - name: Make the installer
+        run: python tools/make_installer.py
+      - name: Install it and check it opens
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "PyQuest"
+          Start-Process dist\PyQuest-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$target" -Wait
+          python tools/check_frozen.py --quick "$target\PyQuest.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: PyQuest-Windows
-          path: dist/PyQuest
+          path: dist/PyQuest-Setup.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -44,10 +58,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+      HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' && secrets.MAC_INSTALLER_P12 != '' }}
       HAS_NOTARY: ${{ secrets.NOTARY_KEY_P8 != '' }}
       APP_EXE: dist/PyQuest.app/Contents/MacOS/PyQuest
-      ZIP: PyQuest-Mac-${{ matrix.chip }}.zip
+      NAME: PyQuest-Mac-${{ matrix.chip }}
+      PKG: dist/PyQuest-Mac-${{ matrix.chip }}.pkg
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -69,29 +84,40 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Load the signing certificate
+      - name: Load the signing certificates
         if: env.HAS_CERT == 'true'
         env:
           CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          INSTALLER_P12: ${{ secrets.MAC_INSTALLER_P12 }}
           CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
         run: |
           set -euo pipefail
           KEYCHAIN="$RUNNER_TEMP/pyquest.keychain-db"
           KEYCHAIN_PASSWORD="$(uuidgen)"
-          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
-          rm -f "$RUNNER_TEMP/cert.p12"
+          # Apple's own certificate that vouches for Developer ID certificates
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$RUNNER_TEMP/apple.cer"
+          security import "$RUNNER_TEMP/apple.cer" -k "$KEYCHAIN"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/app.p12"
+          printf '%s' "$INSTALLER_P12" | base64 --decode > "$RUNNER_TEMP/installer.p12"
+          trap 'rm -f "$RUNNER_TEMP"/*.p12' EXIT
+          for file in app installer; do
+            security import "$RUNNER_TEMP/$file.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" \
+              -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/productsign
+          done
           security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
           security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
-          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application/ {print $2; exit}')"
-          if [ -z "$IDENTITY" ]; then
-            echo "::error::That isn't a 'Developer ID Application' certificate, or its private key is missing."
+          APP_ID="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application/ {print $2; exit}')"
+          PKG_ID="$(security find-identity -v "$KEYCHAIN" | awk '/Developer ID Installer/ {print $2; exit}')"
+          if [ -z "$APP_ID" ] || [ -z "$PKG_ID" ]; then
+            echo "::error::Need both a Developer ID Application and a Developer ID Installer certificate, with their private keys."
+            security find-identity "$KEYCHAIN" | sed -E 's/"(Developer ID [A-Za-z]+).*"/"\1"/'
             exit 1
           fi
-          echo "PYQUEST_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "PYQUEST_SIGN_IDENTITY=$APP_ID" >> "$GITHUB_ENV"
+          echo "PYQUEST_INSTALLER_IDENTITY=$PKG_ID" >> "$GITHUB_ENV"
 
       - name: Build the app
         run: python build_exe.py
@@ -100,8 +126,8 @@ jobs:
         run: codesign --verify --strict --verbose=2 dist/PyQuest.app
       - name: Check the finished app
         run: python tools/check_frozen.py "$APP_EXE"
-      - name: Zip it
-        run: ditto -c -k --keepParent dist/PyQuest.app "$ZIP"
+      - name: Make the installer
+        run: python tools/make_installer.py "$NAME"
 
       - name: Send it to Apple to be scanned (notarize)
         if: env.HAS_CERT == 'true' && env.HAS_NOTARY == 'true'
@@ -115,24 +141,58 @@ jobs:
           trap 'rm -f "$KEY"' EXIT
           printf '%s' "$NOTARY_KEY_P8" > "$KEY"
           AUTH=(--key "$KEY" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
-          xcrun notarytool submit "$ZIP" "${AUTH[@]}" --wait --timeout 30m --output-format json | tee result.json
-          STATUS="$(python -c 'import json; print(json.load(open("result.json"))["status"])')"
+          xcrun notarytool submit "$PKG" "${AUTH[@]}" --wait --timeout 30m --output-format json > result.json || true
+          cat result.json
+          STATUS="$(python -c 'import json; print(json.load(open("result.json")).get("status"))')"
           if [ "$STATUS" != "Accepted" ]; then
-            ID="$(python -c 'import json; print(json.load(open("result.json"))["id"])')"
-            xcrun notarytool log "$ID" "${AUTH[@]}"
+            ID="$(python -c 'import json; print(json.load(open("result.json")).get("id", ""))')"
+            [ -n "$ID" ] && xcrun notarytool log "$ID" "${AUTH[@]}"
             exit 1
           fi
-          xcrun stapler staple dist/PyQuest.app
-          rm "$ZIP"
-          ditto -c -k --keepParent dist/PyQuest.app "$ZIP"
-          spctl --assess --type execute --verbose=2 dist/PyQuest.app
+          xcrun stapler staple "$PKG"
+          spctl --assess --type install --verbose=2 "$PKG"
 
+      - name: Install it and check it opens
+        run: |
+          sudo installer -pkg "$PKG" -target /
+          python tools/check_frozen.py --quick /Applications/PyQuest.app/Contents/MacOS/PyQuest
       - uses: actions/upload-artifact@v7
         with:
-          name: PyQuest-Mac-${{ matrix.chip }}
-          path: ${{ env.ZIP }}
+          name: ${{ env.NAME }}
+          path: ${{ env.PKG }}
           if-no-files-found: error
           retention-days: 7
-      - name: Remove the signing certificate
+      - name: Remove the signing certificates
         if: always() && env.HAS_CERT == 'true'
         run: security delete-keychain "$RUNNER_TEMP/pyquest.keychain-db" || true
+
+  release:
+    if: inputs.draft_release
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PyQuest-*
+          path: installers
+          merge-multiple: true
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -nE 's/^__version__ *= *"([^"]+)".*/\1/p' pyquest/__init__.py)"
+          ls -la installers
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft)" != "true" ]; then
+              echo "::error::Version $VERSION is already published. Raise the number in pyquest/__init__.py first."
+              exit 1
+            fi
+            gh release upload "v$VERSION" installers/* --clobber
+          else
+            gh release create "v$VERSION" installers/* --draft --target "$GITHUB_SHA" \
+              --title "PyQuest $VERSION" --notes-file packaging/release-notes.md
+          fi
