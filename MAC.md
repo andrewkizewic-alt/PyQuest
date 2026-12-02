@@ -19,9 +19,9 @@ Without signing, a Mac blocks the installer. To open it anyway: try to open it o
 
 You can set up signing from this PC. It needs a paid Apple Developer account, and you must be the account holder.
 
-1. Run `python tools/apple_certificates.py request`. It makes a request file in the `PyQuest-signing` folder in your user folder.
-2. On Apple's [certificates page](https://developer.apple.com/account/resources/certificates/add), make a **Developer ID Application** certificate. Upload the request file, then download the certificate.
-3. Do the same for **Developer ID Installer**, with the same request file.
+1. Run `python tools/apple_certificates.py request`. It makes two request files in the `PyQuest-signing` folder in your user folder.
+2. On Apple's [certificates page](https://developer.apple.com/account/resources/certificates/add), make a **Developer ID Application** certificate. Upload `PyQuest.certSigningRequest`, then download the certificate.
+3. Do the same for **Developer ID Installer**, with `PyQuest-Installer.certSigningRequest`.
 4. Run `python tools/apple_certificates.py finish`. It saves both on GitHub as secrets.
 5. In App Store Connect, go to **Users and Access > Integrations > App Store Connect API**. Make a team key with **Developer** access and download it. Apple lets you download it only once.
 6. Run `python tools/apple_certificates.py notary` and paste in the Issuer ID from that page.

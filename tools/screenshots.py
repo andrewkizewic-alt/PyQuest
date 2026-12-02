@@ -17,8 +17,12 @@ from pyquest.app import build_app  # noqa: E402
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "shots")
 out.mkdir(parents=True, exist_ok=True)
 app, win = build_app(["pyquest"])
+smallest = win.minimumSize()
+win.setMinimumSize(1400, 880)    # GitHub's screens are small, and would shrink the window
 win.resize(1400, 880)
 win.show()
+print("Size asked for 1400x880, got", win.width(), "x", win.height(), "| sidebar 220, got",
+      win.findChild(type(win.centralWidget()), "Sidebar").width(), "| zoom", win.devicePixelRatioF())
 
 from pyquest.appctx import ctx  # noqa: E402
 
@@ -52,7 +56,8 @@ for game in ("predict", "bugs", "parsons", "speed"):
     win.screens["games"].play(game)
     snap(f"game_{game}")
     win.screens["games"].games[game]._quit()
-win.resize(1050, 680)   # the smallest the window goes
+win.setMinimumSize(smallest)
+win.resize(smallest)     # the smallest the window goes
 win.go("learn")
 learn.open_lesson("u18_job_bug")
 learn.lesson_page.go_step(3)

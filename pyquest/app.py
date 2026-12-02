@@ -210,6 +210,8 @@ def build_app(argv=None) -> tuple[QApplication, MainWindow]:
         # Text sizes are set in points. A Mac draws those smaller than Windows does, so ask
         # for the same size on both. This must happen before the app starts.
         os.environ.setdefault("QT_FONT_DPI", "96")
+        # Without this, the line above enlarges the whole window, not only the text.
+        os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "0")
     app = QApplication.instance() or QApplication(argv or sys.argv)
     app.setApplicationName("PyQuest")
     app.setApplicationVersion(__version__)
