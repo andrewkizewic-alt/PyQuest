@@ -1,0 +1,315 @@
+# Code Puzzles. Lines of "solution" are shuffled and un-indented in the game.
+# Use 4-space indentation. Any order that passes the checks is accepted.
+
+[[items]]
+unit = 1
+title = "Morning Routine"
+goal = "Print the steps in order: Wake up, Brush teeth, Eat breakfast"
+solution = '''
+print("Wake up")
+print("Brush teeth")
+print("Eat breakfast")
+'''
+expected_output = "Wake up\nBrush teeth\nEat breakfast"
+
+[[items]]
+unit = 2
+title = "Swap Shop"
+goal = "Store 5 in a and 9 in b, update a, then print: 12 9"
+solution = '''
+a = 5
+b = 9
+a = a + 7
+print(a, b)
+'''
+expected_output = "12 9"
+
+[[items]]
+unit = 3
+title = "Shopping Total"
+goal = "Work out price × quantity, subtract a 2 discount, print Total: 13"
+solution = '''
+price = 5
+quantity = 3
+total = price * quantity
+total = total - 2
+print("Total:", total)
+'''
+expected_output = "Total: 13"
+
+[[items]]
+unit = 5
+title = "Greeter"
+goal = "Ask for a name, then greet: Name? Ana / Hello, Ana!"
+solution = '''
+name = input("Name? ")
+greeting = f"Hello, {name}!"
+print(greeting)
+'''
+inputs = ["Ana"]
+expected_output = "Name? Ana\nHello, Ana!"
+
+[[items]]
+unit = 6
+title = "Even or Odd"
+goal = "Print Even for 8"
+solution = '''
+n = 8
+if n % 2 == 0:
+    print("Even")
+else:
+    print("Odd")
+'''
+expected_output = "Even"
+
+[[items]]
+unit = 6
+title = "Temperature Advice"
+goal = "For 31 degrees print Hot, then Stay hydrated"
+solution = '''
+temp = 31
+if temp > 25:
+    print("Hot")
+    print("Stay hydrated")
+else:
+    print("Nice")
+'''
+expected_output = "Hot\nStay hydrated"
+
+[[items]]
+unit = 7
+title = "Countdown"
+goal = "Print 3, 2, 1 then Liftoff!"
+solution = '''
+n = 3
+while n > 0:
+    print(n)
+    n -= 1
+print("Liftoff!")
+'''
+expected_output = "3\n2\n1\nLiftoff!"
+
+[[items]]
+unit = 7
+title = "Sum It Up"
+goal = "Add the numbers 1 to 10 and print 55"
+solution = '''
+total = 0
+for i in range(1, 11):
+    total += i
+print(total)
+'''
+expected_output = "55"
+
+[[items]]
+unit = 7
+title = "FizzBuzz Lite"
+goal = "For 1 to 6, print Fizz for multiples of 3, otherwise the number"
+solution = '''
+for i in range(1, 7):
+    if i % 3 == 0:
+        print("Fizz")
+    else:
+        print(i)
+'''
+expected_output = "1\n2\nFizz\n4\n5\nFizz"
+
+[[items]]
+unit = 8
+title = "Biggest Number"
+goal = "Find the largest number in the list and print 42"
+solution = '''
+nums = [7, 42, 3, 19]
+biggest = nums[0]
+for n in nums:
+    if n > biggest:
+        biggest = n
+print(biggest)
+'''
+expected_output = "42"
+
+[[items]]
+unit = 8
+title = "Filter the List"
+goal = "Keep only words longer than 3 letters and print ['tiger', 'lion']"
+solution = '''
+words = ["cat", "tiger", "ox", "lion"]
+long_words = []
+for w in words:
+    if len(w) > 3:
+        long_words.append(w)
+print(long_words)
+'''
+expected_output = "['tiger', 'lion']"
+
+[[items]]
+unit = 9
+title = "Letter Counter"
+goal = "Count the letters in 'hello' and print the count for l: 2"
+solution = '''
+counts = {}
+for ch in "hello":
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts["l"])
+'''
+expected_output = "2"
+
+[[items]]
+unit = 10
+title = "Function Factory"
+goal = "Define area(w, h) that returns w × h, then print area(3, 4) = 12"
+solution = '''
+def area(w, h):
+    result = w * h
+    return result
+
+print(area(3, 4))
+'''
+expected_output = "12"
+[[items.tests]]
+code = 'assert area(2, 5) == 10'
+label = "area(2, 5) returns 10"
+
+[[items]]
+unit = 10
+title = "Grade Function"
+goal = "grade(score) returns pass for 50 or more, otherwise fail"
+solution = '''
+def grade(score):
+    if score >= 50:
+        return "pass"
+    return "fail"
+
+print(grade(70), grade(20))
+'''
+expected_output = "pass fail"
+
+[[items]]
+unit = 11
+title = "Safe Conversion"
+goal = "Convert 'abc' safely: print Not a number, then Done"
+solution = '''
+text = "abc"
+try:
+    n = int(text)
+    print(n)
+except ValueError:
+    print("Not a number")
+print("Done")
+'''
+expected_output = "Not a number\nDone"
+
+[[items]]
+unit = 13
+title = "Build a Class"
+goal = "A Dog class whose speak() returns 'Rex says woof'"
+solution = '''
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} says woof"
+
+print(Dog("Rex").speak())
+'''
+expected_output = "Rex says woof"
+
+[[items]]
+unit = 14
+title = "Comprehension Pipeline"
+goal = "Square the even numbers from 1-6 and print [4, 16, 36]"
+solution = '''
+nums = range(1, 7)
+evens = [n for n in nums if n % 2 == 0]
+squares = [n * n for n in evens]
+print(squares)
+'''
+expected_output = "[4, 16, 36]"
+
+[[items]]
+unit = 16
+title = "Settings First"
+goal = "Put the setting first, then use it. Print: === Moon Café ==="
+solution = '''
+SHOP = "Moon Café"
+line = "=== " + SHOP
+line = line + " ==="
+print(line)
+'''
+expected_output = "=== Moon Café ==="
+
+[[items]]
+unit = 17
+title = "A Proper Python File"
+goal = "Imports, setting, function, then the start of the program. Print: 4.0"
+solution = '''
+import math
+NUMBER = 16
+def root(n):
+    return math.sqrt(n)
+if __name__ == "__main__":
+    print(root(NUMBER))
+'''
+expected_output = "4.0"
+
+[[items]]
+unit = 17
+title = "Refuse Bad Values"
+goal = "Raise an error for a negative age, catch it, and print: Bad age"
+solution = '''
+def check(age):
+    if age < 0:
+        raise ValueError("negative")
+    return age
+try:
+    check(-5)
+    print("Fine")
+except ValueError:
+    print("Bad age")
+'''
+expected_output = "Bad age"
+
+[[items]]
+unit = 18
+title = "Defaults, Then Saved"
+goal = "Copy the defaults, add the saved settings on top, print: dark 12"
+solution = '''
+defaults = {"theme": "light", "size": 12}
+saved = {"theme": "dark"}
+settings = defaults.copy()
+settings.update(saved)
+print(settings["theme"], settings["size"])
+'''
+expected_output = "dark 12"
+
+[[items]]
+unit = 19
+title = "Window Steps"
+goal = "Make the app, then the label, then title and show it. Last, print: Welcome"
+solution = '''
+from PySide6.QtWidgets import QApplication, QLabel
+app = QApplication([])
+window = QLabel("Welcome")
+window.setWindowTitle("My app")
+window.show()
+print(window.text())
+'''
+expected_output = "Welcome"
+[[items.tests]]
+code = 'assert window.isVisible() and window.windowTitle() == "My app"'
+label = "The window has a title and is shown"
+
+[[items]]
+unit = 19
+title = "The Event Loop"
+goal = "Go through the events, stop at close, count the clicks. Print: 2"
+solution = '''
+clicks = 0
+for event in ["click", "click", "close", "click"]:
+    if event == "close":
+        break
+    clicks += 1
+print(clicks)
+'''
+expected_output = "2"

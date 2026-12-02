@@ -1,0 +1,314 @@
+id = "pythonic"
+number = 14
+title = "Pythonic Python"
+icon = "✨"
+description = "The idioms that make Python code short and readable: comprehensions, enumerate and zip, unpacking, and handy built-ins. You'll see these all over real-world and AI-written code."
+
+[[lessons]]
+id = "u14_comprehensions"
+title = "List Comprehensions"
+body = '''
+# Building lists in one line
+
+Remember this pattern?
+
+```python
+squares = []
+for n in range(1, 6):
+    squares.append(n * n)
+```
+
+A **list comprehension** says the same thing in one line:
+
+```python
+squares = [n * n for n in range(1, 6)]
+```
+
+Read it as: "**n × n**, for each **n** in range(1, 6)".
+
+## With a filter
+
+```python
+evens = [n for n in range(20) if n % 2 == 0]
+names = ["ana", "ben", "cleo"]
+long_caps = [name.upper() for name in names if len(name) > 3]   # ['CLEO']
+```
+
+## Dict and set comprehensions
+
+```python
+lengths = {name: len(name) for name in names}   # {'ana': 3, 'ben': 3, 'cleo': 4}
+unique_firsts = {name[0] for name in names}     # {'a', 'b', 'c'}
+```
+
+> 💡 Comprehensions are great for simple transforms. If it needs several conditions or steps, a normal loop is often clearer. Readability wins.
+'''
+example = '''
+prices = [12.5, 8.0, 30.0, 4.25]
+with_tax = [round(p * 1.2, 2) for p in prices]
+cheap = [p for p in prices if p < 10]
+labels = {f"item{i}": p for i, p in enumerate(prices, 1)}
+
+print(with_tax)
+print(cheap)
+print(labels)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+print([x * 2 for x in range(5) if x % 2 == 1])
+'''
+choices = ["[2, 6]", "[0, 4, 8]", "[1, 3]", "[2, 6, 10]"]
+answer = 0
+explain = "The odd numbers in range(5) are 1 and 3. Doubled, that's [2, 6]."
+
+[lessons.exercise]
+prompt = '''
+Using **comprehensions** (no regular for loops!), create:
+
+- `lengths`: a list of the length of each word in `words`
+- `shouted`: the words longer than 3 letters, in UPPERCASE
+- `first_letters`: a dict mapping each word to its first letter
+'''
+starter = '''
+words = ["sun", "planet", "moon", "galaxy", "sky"]
+lengths = []
+shouted = []
+first_letters = {}
+'''
+solution = '''
+words = ["sun", "planet", "moon", "galaxy", "sky"]
+lengths = [len(w) for w in words]
+shouted = [w.upper() for w in words if len(w) > 3]
+first_letters = {w: w[0] for w in words}
+'''
+hints = ["lengths = [len(w) for w in words]", "first_letters = {w: w[0] for w in words}"]
+[[lessons.exercise.tests]]
+code = 'assert lengths == [3, 6, 4, 6, 3]'
+label = "lengths is correct"
+[[lessons.exercise.tests]]
+code = 'assert shouted == ["PLANET", "MOON", "GALAXY"]'
+label = "shouted is correct"
+[[lessons.exercise.tests]]
+code = 'assert first_letters == {"sun": "s", "planet": "p", "moon": "m", "galaxy": "g", "sky": "s"}'
+label = "first_letters is correct"
+[[lessons.exercise.tests]]
+code = '''
+import re
+src = open("main.py").read()
+assert not re.search(r"^\s*for\s", src, re.M), "Use comprehensions instead of for loops"
+'''
+label = "Uses comprehensions, not for-loops"
+
+[[lessons]]
+id = "u14_enumerate_zip"
+title = "enumerate, zip & Unpacking"
+body = '''
+# Looping like a native
+
+## enumerate: index + item
+
+```python
+for i, fruit in enumerate(["apple", "pear"], start=1):
+    print(i, fruit)
+```
+
+Much nicer than `for i in range(len(fruits)):`.
+
+## zip: walk lists side by side
+
+```python
+names = ["Ana", "Ben"]
+scores = [91, 78]
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+
+combined = dict(zip(names, scores))   # {'Ana': 91, 'Ben': 78}
+```
+
+`zip` stops at the shortest list.
+
+## Unpacking
+
+```python
+first, *rest = [1, 2, 3, 4]    # first=1, rest=[2, 3, 4]
+*start, last = [1, 2, 3, 4]    # last=4
+
+point = (3, 4)
+x, y = point
+```
+
+## any() and all()
+
+```python
+scores = [80, 92, 45]
+print(any(s < 50 for s in scores))   # True, at least one fail
+print(all(s >= 40 for s in scores))  # True, all above 40
+```
+'''
+example = '''
+students = ["Ana", "Ben", "Cleo"]
+maths = [88, 72, 95]
+art = [70, 91, 85]
+
+for i, (name, m, a) in enumerate(zip(students, maths, art), start=1):
+    print(f"{i}. {name:<5} maths={m} art={a} avg={(m + a) / 2}")
+
+print("Anyone below 75 in maths?", any(m < 75 for m in maths))
+top, *others = sorted(students, key=lambda s: maths[students.index(s)], reverse=True)
+print("Top in maths:", top, "| others:", others)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+a = [1, 2, 3]
+b = ["x", "y"]
+print(list(zip(a, b)))
+'''
+choices = ["[(1, 'x'), (2, 'y')]", "[(1, 'x'), (2, 'y'), (3, None)]", "[1, 'x', 2, 'y']", "Error: ValueError"]
+answer = 0
+explain = "zip pairs items up and stops at the shortest list, so 3 has no partner and is dropped."
+
+[lessons.exercise]
+prompt = '''
+You have parallel lists of `products` and `prices`.
+
+1. Build a dict `catalog` mapping each product to its price using `zip`.
+2. Print a numbered menu using `enumerate` (starting at 1):
+
+```
+1. tea: 2.5
+2. coffee: 3.0
+3. juice: 4.25
+```
+
+3. Set `all_cheap` to whether **all** prices are under 5, using `all()`.
+'''
+starter = '''
+products = ["tea", "coffee", "juice"]
+prices = [2.5, 3.0, 4.25]
+
+'''
+solution = '''
+products = ["tea", "coffee", "juice"]
+prices = [2.5, 3.0, 4.25]
+catalog = dict(zip(products, prices))
+for i, (product, price) in enumerate(catalog.items(), start=1):
+    print(f"{i}. {product}: {price}")
+all_cheap = all(p < 5 for p in prices)
+'''
+hints = ["catalog = dict(zip(products, prices))", "for i, (product, price) in enumerate(catalog.items(), start=1):"]
+expected_output = '''
+1. tea: 2.5
+2. coffee: 3.0
+3. juice: 4.25
+'''
+must_use = [{ text = "zip(", why = "Uses zip()" }, { text = "enumerate(", why = "Uses enumerate()" }, { text = "all(", why = "Uses all()" }]
+[[lessons.exercise.tests]]
+code = 'assert catalog == {"tea": 2.5, "coffee": 3.0, "juice": 4.25} and all_cheap is True'
+label = "catalog and all_cheap are correct"
+
+[[lessons]]
+id = "u14_idioms"
+title = "Small Idioms, Big Readability"
+body = '''
+# Things experienced Python developers do
+
+## Sorting with key
+
+```python
+people = [("Ana", 31), ("Ben", 25), ("Cleo", 40)]
+by_age = sorted(people, key=lambda p: p[1])
+oldest_first = sorted(people, key=lambda p: p[1], reverse=True)
+```
+
+## Conditional expression
+
+```python
+status = "adult" if age >= 18 else "minor"
+```
+
+## Default values with `or`
+
+```python
+name = input("Name? ") or "Anonymous"
+```
+
+If the input is empty (falsy), you get `"Anonymous"`.
+
+## join: list → string
+
+```python
+words = ["a", "b", "c"]
+print(", ".join(words))   # a, b, c
+```
+
+`"sep".join(list)` is the reverse of `.split()`.
+
+## f-string debugging
+
+```python
+x = 42
+print(f"{x = }")   # x = 42
+```
+
+## Generator expressions
+
+Pass a comprehension straight into a function, with no brackets needed:
+
+```python
+total = sum(n * n for n in range(10))
+```
+'''
+example = '''
+scores = {"Ana": 91, "Ben": 78, "Cleo": 85, "Dan": 62}
+ranking = sorted(scores, key=scores.get, reverse=True)
+print("Ranking:", " > ".join(ranking))
+
+for name in ranking:
+    badge = "🥇" if name == ranking[0] else "  "
+    print(f"{badge} {name}: {scores[name]}")
+
+best = max(scores.values())
+print(f"{best = }")
+print("Total of squares:", sum(s * s for s in scores.values()))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+words = ["b", "a", "c"]
+print("-".join(sorted(words, reverse=True)))
+'''
+choices = ["c-b-a", "a-b-c", "b-a-c", "['c', 'b', 'a']"]
+answer = 0
+explain = "sorted with reverse=True gives [\"c\", \"b\", \"a\"], and \"-\".join puts dashes between them."
+
+[lessons.exercise]
+prompt = '''
+Write a function `leaderboard(scores)` that takes a dict of name → score and **returns a single string**: the names sorted from highest score to lowest, joined with `" > "`.
+
+```python
+leaderboard({"Ana": 50, "Ben": 80, "Cleo": 65})
+# returns "Ben > Cleo > Ana"
+```
+
+Try to write the body in **one line** using `sorted`, `key=` and `join`.
+'''
+starter = '''
+def leaderboard(scores):
+    pass
+'''
+solution = '''
+def leaderboard(scores):
+    return " > ".join(sorted(scores, key=scores.get, reverse=True))
+'''
+hints = ["sorted(scores, key=scores.get, reverse=True) gives names, highest score first.", "\" > \".join(...) glues them together."]
+[[lessons.exercise.tests]]
+code = 'assert leaderboard({"Ana": 50, "Ben": 80, "Cleo": 65}) == "Ben > Cleo > Ana"'
+label = "Example from the task works"
+[[lessons.exercise.tests]]
+code = 'assert leaderboard({"Solo": 1}) == "Solo" and leaderboard({}) == ""'
+label = "Works for one player and for nobody"

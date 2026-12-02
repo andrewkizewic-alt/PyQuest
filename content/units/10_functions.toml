@@ -1,0 +1,450 @@
+id = "functions"
+number = 10
+title = "Functions"
+icon = "🧰"
+description = "Package code into reusable named blocks. Parameters, return values, defaults, and where variables live (scope)."
+
+[[lessons]]
+id = "u10_def"
+title = "Defining Functions"
+body = '''
+# Your own commands
+
+You've been *using* functions all along: `print()`, `len()`, `input()`. Now you'll **make** them.
+
+```python
+def greet():
+    print("Hello!")
+    print("Welcome to PyQuest.")
+
+greet()
+greet()
+```
+
+- `def` starts a function **definition**, followed by its name, `()` and a colon
+- The indented block is the function's **body**
+- Defining a function doesn't run it. **Calling** it (`greet()`) does
+
+## Why bother?
+
+- **Reuse**: write once, use many times
+- **Organise**: give a chunk of code a meaningful name
+- **Fix in one place**: change the function, every call gets the fix
+
+> 💡 When you read AI-generated code, start by scanning the `def` lines. They're the table of contents of the program.
+'''
+example = '''
+def draw_line():
+    print("-" * 30)
+
+def show_banner():
+    draw_line()
+    print("   Welcome to the Game!")
+    draw_line()
+
+show_banner()
+print("Loading...")
+draw_line()
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def say_hi():
+    print("hi")
+
+print("start")
+'''
+choices = ["start", "hi\nstart", "start\nhi", "Error: NameError"]
+answer = 0
+explain = "Defining say_hi doesn't run it. It's never called, so only \"start\" is printed."
+
+[lessons.exercise]
+prompt = '''
+Write a function called `cheer` that prints:
+
+```
+Hip hip!
+Hooray!
+```
+
+Then **call it twice**.
+'''
+starter = '''
+def cheer():
+
+'''
+solution = '''
+def cheer():
+    print("Hip hip!")
+    print("Hooray!")
+
+cheer()
+cheer()
+'''
+hints = ["Indent the two print lines under def cheer():", "Call it with cheer() (no indent) twice at the bottom."]
+expected_output = '''
+Hip hip!
+Hooray!
+Hip hip!
+Hooray!
+'''
+[[lessons.exercise.tests]]
+code = 'assert callable(cheer), "Define a function called cheer"'
+label = "cheer is a function"
+
+[[lessons]]
+id = "u10_params"
+title = "Parameters & Arguments"
+body = '''
+# Giving functions input
+
+Put **parameters** (variable names) inside the brackets:
+
+```python
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Ana")    # Hello, Ana!
+greet("Ben")    # Hello, Ben!
+```
+
+The values you pass in (`"Ana"`) are called **arguments**. Inside the function, `name` holds whatever was passed.
+
+## Several parameters
+
+```python
+def describe(pet, age):
+    print(f"{pet} is {age} years old")
+
+describe("Rex", 4)
+describe(age=2, pet="Tom")   # keyword arguments, so order doesn't matter
+```
+
+## Default values
+
+```python
+def greet(name, greeting="Hello"):
+    print(f"{greeting}, {name}!")
+
+greet("Ana")                # Hello, Ana!
+greet("Ana", "Bonjour")     # Bonjour, Ana!
+```
+
+Parameters with defaults must come **after** those without.
+'''
+example = '''
+def box(text, symbol="*"):
+    border = symbol * (len(text) + 4)
+    print(border)
+    print(f"{symbol} {text} {symbol}")
+    print(border)
+
+box("Hello")
+box("Python is fun", "#")
+box(symbol="~", text="Keyword args!")
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def power(base, exp=2):
+    print(base ** exp)
+
+power(3)
+power(2, 3)
+'''
+choices = ["9\n8", "6\n8", "9\n6", "8\n9"]
+answer = 0
+explain = "power(3) uses the default exp=2, so 3**2 = 9. power(2, 3) is 2**3 = 8."
+
+[lessons.exercise]
+prompt = '''
+Write a function `introduce(name, hobby, times=1)` that prints `Hi, I'm <name> and I love <hobby>!` **`times` times**.
+
+Then call:
+```python
+introduce("Ana", "chess")
+introduce("Ben", "surfing", 2)
+```
+
+Expected output:
+```
+Hi, I'm Ana and I love chess!
+Hi, I'm Ben and I love surfing!
+Hi, I'm Ben and I love surfing!
+```
+'''
+starter = '''
+def introduce(name, hobby):
+    print(f"Hi, I'm {name} and I love {hobby}!")
+
+introduce("Ana", "chess")
+introduce("Ben", "surfing", 2)
+'''
+solution = '''
+def introduce(name, hobby, times=1):
+    for _ in range(times):
+        print(f"Hi, I'm {name} and I love {hobby}!")
+
+introduce("Ana", "chess")
+introduce("Ben", "surfing", 2)
+'''
+hints = ["Add times=1 to the parameter list.", "Wrap the print in for _ in range(times):"]
+expected_output = '''
+Hi, I'm Ana and I love chess!
+Hi, I'm Ben and I love surfing!
+Hi, I'm Ben and I love surfing!
+'''
+
+[[lessons]]
+id = "u10_return"
+title = "return vs print"
+body = '''
+# Getting a value back
+
+`print` **shows** something on screen. `return` **hands a value back** to whoever called the function, so they can use it.
+
+```python
+def area(width, height):
+    return width * height
+
+room = area(3, 4)
+print(room)              # 12
+print(area(2, 5) + 1)    # 11
+```
+
+## The most common beginner confusion
+
+```python
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)    # shows 5, but x is None!
+y = add_return(2, 3)   # shows nothing, and y is 5
+```
+
+A function without a `return` gives back `None`.
+
+**Rule of thumb:** functions that *calculate* something should `return` it. Let the caller decide whether to print.
+
+## Calls inside calls
+
+Read these from the **inside out**:
+
+```python
+print(round(area(3, 2.555), 1))
+```
+
+1. `area(3, 2.555)` gives back about `7.665`
+2. `round(7.665, 1)` gives back `7.7`
+3. `print(7.7)` shows it
+
+Each call is replaced by the value it returns. That's the trick to reading long lines of code!
+
+## return ends the function
+
+```python
+def sign(n):
+    if n > 0:
+        return "positive"
+    if n < 0:
+        return "negative"
+    return "zero"
+```
+
+As soon as a `return` runs, the function stops.
+'''
+example = '''
+def average(numbers):
+    return sum(numbers) / len(numbers)
+
+def grade(score):
+    if score >= 90:
+        return "A"
+    elif score >= 75:
+        return "B"
+    return "C"
+
+scores = [88, 95, 70]
+avg = average(scores)
+print(f"Average {avg:.1f} is a grade {grade(avg)}")
+for s in scores:
+    print(s, grade(s))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def double(n):
+    print(n * 2)
+
+result = double(4)
+print(result)
+'''
+choices = ["8\nNone", "8\n8", "None", "8"]
+answer = 0
+explain = "double prints 8 but doesn't return anything, so result is None."
+
+[lessons.exercise]
+prompt = '''
+Write a function `bmi(weight_kg, height_m)` that **returns** the BMI (weight divided by height squared), **rounded to 1 decimal place**.
+
+Then write `category(bmi_value)` that **returns**:
+- `"under"` if below 18.5
+- `"healthy"` if below 25
+- `"over"` otherwise
+
+Neither function should print anything. The checker will call them directly.
+'''
+starter = '''
+def bmi(weight_kg, height_m):
+    print(weight_kg / height_m ** 2)
+
+
+def category(bmi_value):
+    pass
+'''
+solution = '''
+def bmi(weight_kg, height_m):
+    return round(weight_kg / height_m ** 2, 1)
+
+
+def category(bmi_value):
+    if bmi_value < 18.5:
+        return "under"
+    if bmi_value < 25:
+        return "healthy"
+    return "over"
+'''
+hints = ["Replace print(...) with return round(..., 1).", "In category, return as soon as you know the answer, using if / if / return."]
+[[lessons.exercise.tests]]
+code = 'assert bmi(70, 1.75) == 22.9, f"bmi(70, 1.75) returned {bmi(70, 1.75)!r}"'
+label = "bmi(70, 1.75) returns 22.9"
+[[lessons.exercise.tests]]
+code = 'assert bmi(50, 1.8) == 15.4'
+label = "bmi(50, 1.8) returns 15.4"
+[[lessons.exercise.tests]]
+code = 'assert category(17) == "under" and category(18.5) == "healthy" and category(24.9) == "healthy" and category(25) == "over"'
+label = "category gives under / healthy / over correctly"
+[[lessons.exercise.tests]]
+code = 'assert __output__ == "", "The functions should return values, not print them"'
+label = "Nothing is printed"
+
+[[lessons]]
+id = "u10_scope"
+title = "Scope: Where Variables Live"
+body = '''
+# Local vs global
+
+Variables created **inside** a function are **local**. They only exist while the function runs:
+
+```python
+def make_greeting():
+    message = "hi"     # local
+    return message
+
+make_greeting()
+print(message)   # NameError: message only existed inside the function
+```
+
+Variables created at the top level are **global**. Functions can *read* them:
+
+```python
+tax_rate = 0.2
+
+def with_tax(price):
+    return price * (1 + tax_rate)
+```
+
+## Assigning inside a function makes it local
+
+```python
+count = 0
+def increment():
+    count = count + 1    # UnboundLocalError!
+```
+
+Because the function assigns to `count`, Python treats `count` as local, and it has no value yet.
+
+## The clean solution: pass in, return out
+
+```python
+def increment(count):
+    return count + 1
+
+count = 0
+count = increment(count)
+```
+
+Functions that only use their parameters and return results are easier to test, reuse and understand. AI-generated code that relies on lots of globals is a warning sign!
+'''
+example = '''
+greeting = "Hello"   # global
+
+def shout(name):
+    loud = f"{greeting.upper()}, {name.upper()}!"   # loud is local
+    return loud
+
+print(shout("sam"))
+print(greeting)
+# print(loud)   # uncomment me to see a NameError
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+x = 10
+def change():
+    x = 99
+    return x
+change()
+print(x)
+'''
+choices = ["10", "99", "None", "Error: UnboundLocalError"]
+answer = 0
+explain = "x = 99 inside the function creates a separate local x. The global x is still 10."
+
+[lessons.exercise]
+prompt = '''
+This code crashes with an `UnboundLocalError`. Rewrite `add_points` so it **takes the current score as a parameter and returns the new score** (no globals).
+
+It should print:
+```
+15
+35
+```
+'''
+starter = '''
+score = 0
+
+def add_points(points):
+    score = score + points
+
+add_points(15)
+print(score)
+add_points(20)
+print(score)
+'''
+solution = '''
+score = 0
+
+def add_points(score, points):
+    return score + points
+
+score = add_points(score, 15)
+print(score)
+score = add_points(score, 20)
+print(score)
+'''
+hints = ["Change the definition to def add_points(score, points): and return score + points.", "Store the result: score = add_points(score, 15)"]
+expected_output = '''
+15
+35
+'''
+[[lessons.exercise.tests]]
+code = 'assert add_points(5, 3) == 8, "add_points(5, 3) should return 8"'
+label = "add_points(5, 3) returns 8"

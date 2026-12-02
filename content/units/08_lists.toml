@@ -1,0 +1,424 @@
+id = "lists"
+number = 8
+title = "Lists & Tuples"
+icon = "📋"
+description = "Store many values in one variable. Create, read, change and loop over lists, and meet their unchangeable cousin, the tuple."
+
+[[lessons]]
+id = "u8_lists"
+title = "Making Lists"
+body = '''
+# Lists
+
+A **list** holds many values in order, inside square brackets:
+
+```python
+fruits = ["apple", "banana", "cherry"]
+scores = [90, 72, 85]
+mixed = ["Sam", 30, True]     # allowed, but usually keep one type
+empty = []
+```
+
+## Reading items
+
+Lists use the same indexing and slicing as strings, starting at 0:
+
+```python
+print(fruits[0])     # apple
+print(fruits[-1])    # cherry
+print(fruits[1:])    # ['banana', 'cherry']
+print(len(fruits))   # 3
+```
+
+## Changing items
+
+Unlike strings, lists **can be changed**:
+
+```python
+fruits[1] = "blueberry"
+print(fruits)   # ['apple', 'blueberry', 'cherry']
+```
+
+## Is it in there?
+
+```python
+if "apple" in fruits:
+    print("We have apples")
+```
+'''
+example = '''
+planets = ["Mercury", "Venus", "Earth", "Mars"]
+print("First:", planets[0])
+print("Last:", planets[-1])
+print("How many:", len(planets))
+
+planets[2] = "Home 🌍"
+print(planets)
+print("Is Pluto there?", "Pluto" in planets)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+nums = [10, 20, 30, 40]
+print(nums[1] + nums[-1])
+'''
+choices = ["60", "50", "30", "70"]
+answer = 0
+explain = "nums[1] is 20 and nums[-1] is 40. 20 + 40 = 60."
+
+[lessons.exercise]
+prompt = '''
+Create a list called `top3` with your three favourite movies (any strings).
+
+Then:
+1. Print the **first** one
+2. Replace the **last** one with `"Inception"`
+3. Print the whole list
+'''
+starter = '''
+top3 =
+
+'''
+solution = '''
+top3 = ["Up", "Arrival", "Alien"]
+print(top3[0])
+top3[-1] = "Inception"
+print(top3)
+'''
+hints = ["top3 = [\"a\", \"b\", \"c\"]", "top3[-1] = \"Inception\" changes the last item."]
+[[lessons.exercise.tests]]
+code = 'assert isinstance(top3, list) and len(top3) == 3, "top3 should be a list of 3 items"'
+label = "top3 is a list of 3 items"
+[[lessons.exercise.tests]]
+code = 'assert top3[-1] == "Inception", "The last item should now be Inception"'
+label = "The last item is \"Inception\""
+[[lessons.exercise.tests]]
+code = 'assert __output__.splitlines()[0] == top3[0], "First, print the first movie"'
+label = "The first movie is printed first"
+
+[[lessons]]
+id = "u8_methods"
+title = "Adding & Removing"
+body = '''
+# List methods
+
+```python
+todo = ["wash car"]
+todo.append("buy milk")         # add to the end
+todo.insert(0, "wake up")       # add at a position
+print(todo)   # ['wake up', 'wash car', 'buy milk']
+
+todo.remove("wash car")         # remove by value
+last = todo.pop()               # remove AND return the last item
+print(last)   # buy milk
+print(todo)   # ['wake up']
+```
+
+## Sorting
+
+```python
+nums = [5, 2, 9, 1]
+nums.sort()                 # changes the list itself
+print(nums)                 # [1, 2, 5, 9]
+
+words = ["pear", "fig", "apple"]
+print(sorted(words))        # NEW sorted list: ['apple', 'fig', 'pear']
+print(words)                # original unchanged
+```
+
+## Handy built-ins
+
+```python
+print(sum(nums), min(nums), max(nums))   # 17 1 9
+```
+
+> 💡 `list.sort()` returns `None`. Writing `nums = nums.sort()` is a classic bug that throws your list away!
+'''
+example = '''
+queue = ["Ana", "Ben"]
+queue.append("Cleo")
+print("Queue:", queue)
+
+served = queue.pop(0)
+print("Now serving:", served)
+print("Still waiting:", queue)
+
+ages = [34, 12, 56, 23]
+print("Sorted:", sorted(ages))
+print("Oldest:", max(ages), "Youngest:", min(ages))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+a = [3, 1, 2]
+b = a.sort()
+print(b)
+'''
+choices = ["None", "[1, 2, 3]", "[3, 1, 2]", "Error: TypeError"]
+answer = 0
+explain = "sort() changes the list in place and returns None, so b is None. (a is now [1, 2, 3].)"
+
+[lessons.exercise]
+prompt = '''
+Collect test scores until the user types `done`, then print the scores **sorted from lowest to highest** and the **average** (1 decimal place).
+
+```
+Score? 70
+Score? 95
+Score? 82
+Score? done
+[70, 82, 95]
+Average: 82.3
+```
+'''
+starter = '''
+scores = []
+while True:
+    entry = input("Score? ")
+    if entry == "done":
+        break
+
+'''
+solution = '''
+scores = []
+while True:
+    entry = input("Score? ")
+    if entry == "done":
+        break
+    scores.append(int(entry))
+scores.sort()
+print(scores)
+print(f"Average: {sum(scores) / len(scores):.1f}")
+'''
+hints = ["scores.append(int(entry)) adds each score as a number.", "Average = sum(scores) / len(scores). Format it with :.1f"]
+inputs = ["70", "95", "82", "done"]
+expected_output = '''
+Score? 70
+Score? 95
+Score? 82
+Score? done
+[70, 82, 95]
+Average: 82.3
+'''
+
+[[lessons]]
+id = "u8_looping"
+title = "Looping Over Lists"
+body = '''
+# for + lists = ❤️
+
+```python
+names = ["Ana", "Ben", "Cleo"]
+for name in names:
+    print(f"Hello, {name}!")
+```
+
+## Need the position too? enumerate()
+
+```python
+for i, name in enumerate(names, start=1):
+    print(f"{i}. {name}")
+```
+
+## Building a new list
+
+A very common pattern: loop over one list, build another.
+
+```python
+prices = [10, 25, 40]
+with_tax = []
+for p in prices:
+    with_tax.append(p * 1.2)
+print(with_tax)   # [12.0, 30.0, 48.0]
+```
+
+## Filtering
+
+```python
+nums = [5, 12, 7, 20, 3]
+big = []
+for n in nums:
+    if n > 6:
+        big.append(n)
+print(big)   # [12, 7, 20]
+```
+
+(In Unit 14 you'll learn a one-line way to do this called a *list comprehension*.)
+'''
+example = '''
+temps_c = [12, 18, 25, 31, 8]
+temps_f = []
+for c in temps_c:
+    temps_f.append(c * 9 / 5 + 32)
+
+for i, (c, f) in enumerate(zip(temps_c, temps_f), start=1):
+    print(f"Day {i}: {c}C = {f:.0f}F")
+'''
+example_note = "zip() pairs up two lists. Don't worry about it yet, it's covered in Unit 14!"
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+words = ["hi", "hello", "hey"]
+out = []
+for w in words:
+    if len(w) > 2:
+        out.append(w.upper())
+print(out)
+'''
+choices = ["['HELLO', 'HEY']", "['HI', 'HELLO', 'HEY']", "['hello', 'hey']", "['HELLO']"]
+answer = 0
+explain = "Only \"hello\" (5) and \"hey\" (3) are longer than 2 characters, and they're upper-cased."
+
+[lessons.exercise]
+prompt = '''
+Given a list of words, build a new list `long_words` containing only the words with **5 or more letters**, in the same order.
+
+Then print each long word numbered from 1:
+
+```
+1. python
+2. banana
+3. keyboard
+```
+'''
+starter = '''
+words = ["cat", "python", "dog", "banana", "sun", "keyboard"]
+long_words = []
+
+'''
+solution = '''
+words = ["cat", "python", "dog", "banana", "sun", "keyboard"]
+long_words = []
+for w in words:
+    if len(w) >= 5:
+        long_words.append(w)
+for i, w in enumerate(long_words, start=1):
+    print(f"{i}. {w}")
+'''
+hints = ["Loop over words and append the ones where len(w) >= 5.", "for i, w in enumerate(long_words, start=1):"]
+expected_output = '''
+1. python
+2. banana
+3. keyboard
+'''
+[[lessons.exercise.tests]]
+code = 'assert long_words == ["python", "banana", "keyboard"]'
+label = "long_words has the right words"
+
+[[lessons]]
+id = "u8_tuples"
+title = "Tuples & Mutability"
+body = '''
+# Tuples
+
+A **tuple** is like a list that **can't be changed**. Use round brackets:
+
+```python
+point = (3, 4)
+rgb = (255, 128, 0)
+print(point[0])     # 3
+point[0] = 10       # TypeError: 'tuple' object does not support item assignment
+```
+
+Use tuples for small, fixed groups of values: coordinates, a date, a colour.
+
+## Unpacking
+
+Pull values out into separate variables in one line:
+
+```python
+x, y = point
+print(x, y)    # 3 4
+
+# swap two variables!
+a, b = 1, 2
+a, b = b, a
+```
+
+# The list "alias" surprise
+
+```python
+a = [1, 2, 3]
+b = a          # b is the SAME list, not a copy!
+b.append(4)
+print(a)       # [1, 2, 3, 4] 😱
+```
+
+Both names point to one list. To make an independent copy, use `b = a.copy()` or `b = list(a)`.
+
+This trips up even experienced programmers, so it's worth remembering.
+'''
+example = '''
+a = [1, 2, 3]
+b = a
+c = a.copy()
+b.append(99)
+print("a:", a)
+print("b:", b)
+print("c:", c)
+
+location = (51.5, -0.12)
+lat, lon = location
+print(f"Latitude {lat}, longitude {lon}")
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+x = [1, 2]
+y = x
+y.append(3)
+print(len(x))
+'''
+choices = ["3", "2", "1", "Error: NameError"]
+answer = 0
+explain = "y = x makes y point to the same list. Appending through y changes the list x sees too."
+
+[lessons.exercise]
+prompt = '''
+This code is supposed to keep the `original` list unchanged while building a `doubled` list, but there's an aliasing bug.
+
+Fix it so the output is:
+
+```
+original: [1, 2, 3]
+doubled: [2, 4, 6]
+```
+
+Also: swap `first` and `second` using **tuple unpacking** in one line.
+'''
+starter = '''
+original = [1, 2, 3]
+doubled = original
+for i in range(len(doubled)):
+    doubled[i] = doubled[i] * 2
+print("original:", original)
+print("doubled:", doubled)
+
+first = "left"
+second = "right"
+# swap them here in one line
+'''
+solution = '''
+original = [1, 2, 3]
+doubled = original.copy()
+for i in range(len(doubled)):
+    doubled[i] = doubled[i] * 2
+print("original:", original)
+print("doubled:", doubled)
+
+first = "left"
+second = "right"
+first, second = second, first
+'''
+hints = ["doubled = original.copy() makes an independent list.", "first, second = second, first"]
+expected_output = '''
+original: [1, 2, 3]
+doubled: [2, 4, 6]
+'''
+[[lessons.exercise.tests]]
+code = 'assert (first, second) == ("right", "left"), "first and second should be swapped"'
+label = "first and second are swapped"

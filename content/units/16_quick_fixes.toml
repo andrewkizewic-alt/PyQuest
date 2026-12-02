@@ -1,0 +1,722 @@
+id = "quick_fixes"
+number = 16
+title = "Quick Fixes in VS Code"
+icon = "🔧"
+unlock_after = 4
+description = "Open a program someone else (or an AI) wrote, find the right line, change it, and check you didn't break anything. You don't need to understand every line to make a good small fix. Unlocks after Unit 4."
+
+[[lessons]]
+id = "u16_tour"
+title = "Opening a Project in VS Code"
+body = '''
+# You don't need to understand all of it
+
+To change a light bulb you don't need to rewire the house. A quick fix is the same: **find the one spot that matters** and leave the rest alone.
+
+## Open the folder, not the file
+
+In VS Code, use **File → Open Folder…** and pick the whole project folder. Then VS Code can search every file and follow links between them. Opening a single file hides all that.
+
+## The parts you'll use
+
+- **Explorer** (Ctrl+Shift+E): the list of files on the left
+- **Go to file** (Ctrl+P): type part of a file's name
+- **Find in this file** (Ctrl+F)
+- **Find in every file** (Ctrl+Shift+F): your best friend
+- **Terminal** (Ctrl+`): where you run commands
+- **Problems** (Ctrl+Shift+M): mistakes VS Code has spotted
+- **Undo** (Ctrl+Z): press it as many times as you need
+
+⟦|On a Mac laptop, hold the **fn** key for the F keys, like F2 and F12.⟧
+
+> 💡 Install the **Python** extension by Microsoft (Extensions icon on the left, search "Python"). The Run button, error underlines and jump-to-definition for Python come from it.
+
+## A quick guide to the files you'll see
+
+- `.py`: Python code
+- `README.md`: how to run the project. **Read this first**
+- `requirements.txt`: extra packages the project needs
+- `.json`, `.toml`: settings or data
+- `.env`: secret keys. **Never share or upload it**
+- `__pycache__`, `.venv`: made by Python. Leave them alone
+
+## Settings usually live at the top
+
+Programmers put values they expect to change near the top of a file, with names in **ALL_CAPS**:
+
+```python
+TAX_RATE = 0.2
+SHOP_NAME = "Corner Café"
+```
+
+ALL_CAPS is a message to readers: "this is a setting". Look there first!
+'''
+example = '''
+# --- Settings ---------------------------------
+PLAYER = "Sam"
+START_LIVES = 3
+BONUS = 50
+
+# --- Program (no need to change below here) ---
+def make_status(name, lives, score):
+    hearts = "♥" * lives
+    return f"{name}  {hearts}  score: {score}"
+
+print(make_status(PLAYER, START_LIVES, BONUS))
+print(make_status(PLAYER, START_LIVES - 1, BONUS * 2))
+'''
+example_note = "Change only the three settings at the top and run it. You can change what a program does before you understand all of it."
+
+[lessons.quiz]
+question = "You want a game to start with 5 lives instead of 3. Where do you look first?"
+choices = ["ALL_CAPS settings near the top, like START_LIVES = 3", "The last line of the file", "The __pycache__ folder", "Every line that contains a 3"]
+answer = 0
+explain = "Settings usually sit near the top in ALL_CAPS. Searching for every 3 would find lots of 3s that mean something else."
+
+[lessons.exercise]
+prompt = '''
+A café owner wants three changes:
+
+- The shop is now called `Moon Café`
+- Coffee now costs `3.5`
+- The currency symbol is `€`
+
+Change **only the settings**. You don't need to understand the rest!
+
+```
+=== Moon Café ===
+Coffee: €3.50
+2 coffees: €7.00
+```
+'''
+starter = '''
+# --- Settings ---
+SHOP_NAME = "Sun Café"
+COFFEE_PRICE = 3
+CURRENCY = "$"
+
+# --- Program ---
+def money(amount):
+    return f"{CURRENCY}{amount:.2f}"
+
+def title(text):
+    return f"=== {text} ==="
+
+print(title(SHOP_NAME))
+print("Coffee:", money(COFFEE_PRICE))
+print("2 coffees:", money(COFFEE_PRICE * 2))
+'''
+solution = '''
+# --- Settings ---
+SHOP_NAME = "Moon Café"
+COFFEE_PRICE = 3.5
+CURRENCY = "€"
+
+# --- Program ---
+def money(amount):
+    return f"{CURRENCY}{amount:.2f}"
+
+def title(text):
+    return f"=== {text} ==="
+
+print(title(SHOP_NAME))
+print("Coffee:", money(COFFEE_PRICE))
+print("2 coffees:", money(COFFEE_PRICE * 2))
+'''
+hints = ["Only the three ALL_CAPS lines need to change.", "Names and symbols are text, so keep their quotes. The price is a number, so no quotes."]
+expected_output = '''
+=== Moon Café ===
+Coffee: €3.50
+2 coffees: €7.00
+'''
+[[lessons.exercise.tests]]
+code = 'assert (SHOP_NAME, COFFEE_PRICE, CURRENCY) == ("Moon Café", 3.5, "€"), "Change the settings at the top"'
+label = "The settings were changed (not the code below)"
+
+[[lessons]]
+id = "u16_find"
+title = "Finding the Right Line"
+body = '''
+# Search for what you can see
+
+Say an app shows **"No results yet"** and you want different words. You don't have to read the code. **Search for the words on the screen:**
+
+1. Press **Ctrl+Shift+F** and type `No results yet`
+2. Click the match. You're now at the right line
+3. Change the words between the quotes, then save and run
+
+This works for button labels, titles, error messages: any text you can see.
+
+## When the text has a value in it
+
+The screen says `Welcome back, Sam!` but searching for that finds nothing. Why? `Sam` is filled in while the program runs. The code probably says:
+
+```python
+print(f"Welcome back, {name}!")
+```
+
+So search for the part that **never changes**: `Welcome back`.
+
+## Following a name
+
+Found the line, but the value comes from somewhere else?
+
+- **F12** (or Ctrl+click) on a name jumps to where it was **made**
+- **Shift+F12** lists everywhere it's **used**
+- **Alt+←** goes back to where you were
+
+## Check you have the right one
+
+Found several matches? Read a few lines above and below each one. Still not sure? Change one to something silly like `AAAA`, run the program, and see where it shows up. Then undo.
+
+> 💡 Search works on *any* size of program. Finding a line in 10,000 takes the same few seconds as finding it in 10.
+'''
+example = '''
+def welcome(name):
+    return f"Welcome back, {name}!"
+
+def empty_message():
+    return "No results yet"
+
+def footer(count):
+    return f"{count} items found"
+
+print(welcome("Sam"))
+print(empty_message())
+print(footer(0))
+'''
+example_note = "The output says \"0 items found\". Which words would you search for to find that line? Change them to \"things found\" and run it."
+
+[lessons.quiz]
+question = "The screen shows: Order #1042 confirmed. Searching for that finds nothing. What should you search for?"
+choices = ["confirmed, because the number is filled in when it runs", "1042, because numbers are easier to find", "print, because it's being shown on screen", "Nothing. The text isn't in the code"]
+answer = 0
+explain = "The number is different for every order, so the code has something like f\"Order #{number} confirmed\". Search for the part that stays the same."
+
+[lessons.exercise]
+prompt = '''
+A change request:
+
+> "Change **Your cart is empty** to **Nothing here yet**. Also, free delivery should start at **30**, not 50."
+
+Find the right places and change **only those**. Watch out: more than one line has a 50 in it!
+
+```
+Nothing here yet
+Total: 35
+Free delivery!
+Points: 35 / 50
+```
+'''
+starter = '''
+FREE_DELIVERY_FROM = 50
+POINTS_FOR_REWARD = 50
+
+def cart_message(items):
+    if not items:
+        return "Your cart is empty"
+    return f"{len(items)} items in your cart"
+
+def delivery_message(total):
+    if total >= FREE_DELIVERY_FROM:
+        return "Free delivery!"
+    return f"Spend {FREE_DELIVERY_FROM - total} more for free delivery"
+
+def points_message(points):
+    return f"Points: {points} / {POINTS_FOR_REWARD}"
+
+print(cart_message([]))
+total = 35
+print("Total:", total)
+print(delivery_message(total))
+print(points_message(total))
+'''
+solution = '''
+FREE_DELIVERY_FROM = 30
+POINTS_FOR_REWARD = 50
+
+def cart_message(items):
+    if not items:
+        return "Nothing here yet"
+    return f"{len(items)} items in your cart"
+
+def delivery_message(total):
+    if total >= FREE_DELIVERY_FROM:
+        return "Free delivery!"
+    return f"Spend {FREE_DELIVERY_FROM - total} more for free delivery"
+
+def points_message(points):
+    return f"Points: {points} / {POINTS_FOR_REWARD}"
+
+print(cart_message([]))
+total = 35
+print("Total:", total)
+print(delivery_message(total))
+print(points_message(total))
+'''
+hints = ["Look for the words Your cart is empty. Change only what's between the quotes.", "Two settings are 50. Read their names: which one is about delivery?"]
+expected_output = '''
+Nothing here yet
+Total: 35
+Free delivery!
+Points: 35 / 50
+'''
+[[lessons.exercise.tests]]
+code = 'assert FREE_DELIVERY_FROM == 30 and POINTS_FOR_REWARD == 50, "Only the delivery setting should change"'
+label = "Delivery changed, points left alone"
+[[lessons.exercise.tests]]
+code = 'assert cart_message([1, 2]) == "2 items in your cart"'
+label = "The other cart message still works"
+
+[[lessons]]
+id = "u16_safe_edits"
+title = "Edits That Don't Break Things"
+body = '''
+# Five things that break after a small edit
+
+Almost every "I only changed one thing!" crash is one of these.
+
+## 1. Quotes
+
+Text must end with the **same** quote it started with. An apostrophe ends a `'...'` string early:
+
+```python
+print('I don't know')     # ❌ the text ends at don
+print("I don't know")     # ✅ use double quotes
+print('I don\'t know')    # ✅ or put \ before it
+```
+
+## 2. Commas
+
+Lists and dictionaries need a comma **between** items. If you add a line at the end, the line **above** it needs a comma too:
+
+```python
+menu = {
+    "tea": 2,
+    "coffee": 3,     # this comma matters
+    "cake": 4,       # a comma after the last item is fine too
+}
+```
+
+## 3. Brackets
+
+Every `(`, `[` and `{` needs its partner. Click next to one in VS Code and the matching one is highlighted.
+
+## 4. Indentation
+
+The spaces at the start of a line **mean something**. A new line usually needs the same spaces as the line above it.
+
+## 5. Text or number?
+
+`5` is a number and `"5"` is text. Keep whatever kind was there before:
+
+```python
+LIMIT = 10      # was a number...
+LIMIT = "20"    # ❌ ...now it's text, and comparisons will crash
+LIMIT = 20      # ✅
+```
+
+> 💡 Safest way to add an item to a list or dict: **copy a whole existing line, paste it below, then change the copy.** You get the comma, quotes and spaces for free.
+'''
+example = '''
+menu = {
+    "tea": 2,
+    "coffee": 3,
+}
+
+for name, price in menu.items():
+    print(f"{name}: {price}")
+
+print("Don't forget your receipt!")
+'''
+example_note = "Copy the coffee line, paste it below, and turn it into cake: 4. Then delete one comma or quote to see which error you get, and put it back."
+
+[lessons.quiz]
+question = "Which line works?"
+choices = ["print(\"It's ready\")", "print('It's ready')", "print(\"It's ready')", "print(It's ready)"]
+answer = 0
+explain = "The apostrophe in It's would close a single-quoted string early. With double quotes around the text, it's just another character."
+
+[lessons.exercise]
+prompt = '''
+Three small edits to this menu program:
+
+1. Add `"soup"` with the price `5` **after** `"salad"`
+2. Change the closing message to `We're open till 9` (mind the apostrophe!)
+3. Raise `MAX_ORDER` to `20`
+
+```
+salad: 6
+soup: 5
+OK
+We're open till 9
+```
+'''
+starter = '''
+MAX_ORDER = 10
+
+menu = {
+    "salad": 6
+}
+
+def check_order(count):
+    if count > MAX_ORDER:
+        return "Too many!"
+    return "OK"
+
+for name, price in menu.items():
+    print(f"{name}: {price}")
+
+print(check_order(15))
+print('Open till 9')
+'''
+solution = '''
+MAX_ORDER = 20
+
+menu = {
+    "salad": 6,
+    "soup": 5,
+}
+
+def check_order(count):
+    if count > MAX_ORDER:
+        return "Too many!"
+    return "OK"
+
+for name, price in menu.items():
+    print(f"{name}: {price}")
+
+print(check_order(15))
+print("We're open till 9")
+'''
+hints = ["The salad line needs a comma at the end before you add another line.", "Put double quotes around the closing message: \"We're open till 9\""]
+expected_output = '''
+salad: 6
+soup: 5
+OK
+We're open till 9
+'''
+[[lessons.exercise.tests]]
+code = 'assert menu == {"salad": 6, "soup": 5}, f"menu is {menu}"'
+label = "The menu has salad and soup"
+[[lessons.exercise.tests]]
+code = 'assert MAX_ORDER == 20 and type(MAX_ORDER) is int, "MAX_ORDER should be the number 20 (no quotes)"'
+label = "MAX_ORDER is the number 20"
+
+[[lessons]]
+id = "u16_everywhere"
+title = "Changing Something Everywhere"
+body = '''
+# One change, many places
+
+Sometimes the same thing appears in several places. Change one and miss another, and the program is now half old, half new.
+
+## Renaming a variable: use F2
+
+Put the cursor on the name and press **F2** in VS Code. It renames that variable **everywhere it's used**, and leaves other words alone.
+
+Don't use plain find-and-replace for names. Replacing `age` would also change `page`, `manager` and `message`!
+
+## The same number in several places
+
+```python
+print("Price with tax:", 10 * 1.2)
+print("Shipping with tax:", 4 * 1.2)
+```
+
+The tax rate is written twice. If it changes, you must find every copy. A better fix is to write it **once**, as a setting:
+
+```python
+TAX = 1.2
+print("Price with tax:", 10 * TAX)
+print("Shipping with tax:", 4 * TAX)
+```
+
+Now the next change is one line.
+
+## Before you change anything shared
+
+Press **Shift+F12** on a name to see everything that uses it. One use? Change it freely. Twelve uses? Think about each one first.
+
+> 💡 This is the number one cause of "I fixed one thing and another broke". Always ask: **who else uses this?**
+'''
+example = '''
+SPEED = 10
+
+def move(position):
+    return position + SPEED
+
+def move_back(position):
+    return position - SPEED
+
+spot = 0
+spot = move(spot)
+spot = move(spot)
+spot = move_back(spot)
+print("You are at", spot)
+'''
+example_note = "SPEED is used in two functions. Change it once at the top and both change. Run it with different speeds."
+
+[lessons.quiz]
+question = "You want to rename the variable age. Why is replacing every \"age\" in the file a bad idea?"
+choices = ["It would also change words like page and message", "Python doesn't allow variables to be renamed", "It only changes the first one", "age is a special word in Python"]
+answer = 0
+explain = "Plain replace changes those three letters wherever they appear. F2 (Rename Symbol) changes only that variable."
+
+[lessons.exercise]
+prompt = '''
+The discount `0.9` is typed in **three** places. The shop wants a bigger discount: `0.8`.
+
+1. Make one setting at the top called `DISCOUNT` with the value `0.8`
+2. Use `DISCOUNT` in all three places
+3. The number should appear only once in the code
+
+```
+Shirt: 16.0
+Shoes: 40.0
+Hat: 8.0
+```
+'''
+starter = '''
+shirt = 20
+shoes = 50
+hat = 10
+
+print("Shirt:", shirt * 0.9)
+print("Shoes:", shoes * 0.9)
+print("Hat:", hat * 0.9)
+'''
+solution = '''
+DISCOUNT = 0.8
+
+shirt = 20
+shoes = 50
+hat = 10
+
+print("Shirt:", shirt * DISCOUNT)
+print("Shoes:", shoes * DISCOUNT)
+print("Hat:", hat * DISCOUNT)
+'''
+hints = ["Add DISCOUNT = 0.8 as the first line.", "Replace each 0.9 with the name DISCOUNT (no quotes)."]
+expected_output = '''
+Shirt: 16.0
+Shoes: 40.0
+Hat: 8.0
+'''
+[[lessons.exercise.tests]]
+code = 'assert DISCOUNT == 0.8, "DISCOUNT should be 0.8"'
+label = "DISCOUNT is 0.8"
+[[lessons.exercise.tests]]
+code = '''
+src = open("main.py", encoding="utf-8").read()
+assert "0.9" not in src, "There's still a 0.9 in the code"
+assert src.count("0.8") == 1, "0.8 should be written once, in the DISCOUNT line"
+assert src.count("DISCOUNT") >= 4, "Use DISCOUNT in all three prints"
+'''
+label = "The number is written once and used three times"
+
+[[lessons]]
+id = "u16_diffs"
+title = "Reading What Claude Changed"
+body = '''
+# Reading a diff
+
+When Claude Code edits your files, it shows you a **diff**: only the lines that changed.
+
+```
+  def total(prices):
+-     return sum(prices)
++     return sum(prices) * 1.2
+```
+
+- `-` (red) is a line that was **removed**
+- `+` (green) is a line that was **added**
+- No mark means the line is **unchanged**, and is only there so you know where you are
+
+A changed line shows up as one `-` and one `+`. Compare the two and look for what's different. Here it's `* 1.2`.
+
+## Questions to ask of every diff
+
+1. **Is it only what I asked for?** You asked for a colour change, so why did the price code change?
+2. **Was anything removed?** Lines with only a `-` are gone for good. Were they needed?
+3. **Could a value be wrong?** Check the numbers, names, and `<` against `<=`.
+4. **What else uses this?** If a function's name or inputs changed, everything that calls it must change too.
+
+## See the diff yourself
+
+If the project uses **Git** (a tool that remembers every version), VS Code's **Source Control** panel (Ctrl+Shift+G) lists the changed files. Click one to see before and after, side by side.
+
+> 💡 You don't have to accept a whole change. Understand it first, then keep it, tweak it, or ask "why did you change this line?"
+'''
+example = '''
+# BEFORE
+def ticket_price(age):
+    return 10
+
+# AFTER the change:
+# -     return 10
+# +     return 8
+def new_ticket_price(age):
+    return 8
+
+print("Before:", ticket_price(30))
+print("After:", new_ticket_price(30))
+'''
+example_note = "The - line is the old one and the + line is the new one. Run both versions and compare."
+
+[lessons.quiz]
+question = "You asked Claude to \"fix the typo in the title\". Which part of this diff should you question?"
+code = '''
+- print("Welcme!")
++ print("Welcome!")
+- TAX_RATE = 0.2
++ TAX_RATE = 0.25
+'''
+choices = ["The TAX_RATE change, because you didn't ask for it", "The title change, because it removed a line", "Both, because - lines are always mistakes", "Nothing. All four lines are fine"]
+answer = 0
+explain = "The typo fix is what you asked for. The tax rate changed too, and that would quietly change every price. Ask why, or undo it."
+
+[lessons.exercise]
+prompt = '''
+Make this change **by hand**. Delete the `-` lines and add the `+` lines:
+
+```
+  name = "Ada"
+- level = 1
++ level = 2
+  coins = 10
++ gems = 3
+- print(name, level)
++ print(f"{name}: {level}")
++ print(coins, gems)
+```
+
+It should then print:
+
+```
+Ada: 2
+10 3
+```
+'''
+starter = '''
+name = "Ada"
+level = 1
+coins = 10
+print(name, level)
+'''
+solution = '''
+name = "Ada"
+level = 2
+coins = 10
+gems = 3
+print(f"{name}: {level}")
+print(coins, gems)
+'''
+hints = ["Lines with no mark stay as they are.", "Don't type the + or - signs. They're notes about the line, not part of it."]
+expected_output = '''
+Ada: 2
+10 3
+'''
+[[lessons.exercise.tests]]
+code = 'assert (name, level, coins, gems) == ("Ada", 2, 10, 3)'
+label = "All four variables are right"
+
+[[lessons]]
+id = "u16_check_undo"
+title = "Check It, or Undo It"
+body = '''
+# The five-step quick fix
+
+1. **Run it first.** Make sure it works *before* you touch it. Otherwise you won't know whether a problem is yours
+2. **Find** the line (search for what you can see)
+3. **Change one thing**
+4. **Save (Ctrl+S) and run again.** Check your change *and* something nearby
+5. **Not working? Undo** (Ctrl+Z) and try again
+
+One change at a time is the secret. If you change five things and it breaks, any of the five could be the cause.
+
+## When it breaks
+
+Don't panic, and don't start changing other things. Read the **last line** of the error, then go to the **line number**. In VS Code, **Ctrl+G** jumps to a line.
+
+The mistake is often on the line **above** the one named. Python only notices a missing bracket or comma when it reaches the next line.
+
+## Do it yourself, or ask Claude?
+
+**Do it yourself** when you can point at the line:
+
+- changing words, numbers, colours, prices
+- adding an item to a list
+- turning something off with `#`
+
+**Ask Claude** when:
+
+- you'd have to change many files
+- you can't find where it happens after a few searches
+- it involves passwords, payments or deleting data
+
+Even then, you can now ask a much better question: *"In `shop.py` line 40, `delivery_message` uses the wrong total. Why?"* beats *"it doesn't work"*.
+
+> 💡 Save a copy before a risky edit. With Git, that's `git add .` and then `git commit -m "before my change"`.
+'''
+example = '''
+# Run this once. Then change ONE thing and run again. Repeat!
+title = "My Scores"
+best = 90
+latest = 72
+
+print(title)
+print("-" * len(title))
+print("Best:", best)
+print("Latest:", latest)
+print("Points to beat:", best - latest)
+'''
+example_note = "Practise the rhythm: change one thing, run, check. If it breaks, press Ctrl+Z until it works again."
+
+[lessons.quiz]
+question = "Python says the error is on line 8, but line 8 looks perfect. Where do you look next?"
+choices = ["Line 7, for a missing bracket, comma or quote", "The last line of the file", "Line 1, because errors start at the top", "Nowhere. Python must be wrong"]
+answer = 0
+explain = "Python notices something missing only when it reaches the next line, so the real mistake is often just above."
+
+[lessons.exercise]
+prompt = '''
+Someone made quick edits without checking, and now it won't run. There are **three** mistakes. Use the five steps: run, read the last line, fix **one** thing, run again.
+
+```
+Ready? Let's go!
+Team: Red
+Players: 4
+Extra needed: 2
+```
+'''
+starter = '''
+TEAM_SIZE = "6"
+players = 4
+team = "Red"
+
+print('Ready? Let's go!')
+print("Team:", team
+print("Players:", players)
+print("Extra needed:", TEAM_SIZE - players)
+'''
+solution = '''
+TEAM_SIZE = 6
+players = 4
+team = "Red"
+
+print("Ready? Let's go!")
+print("Team:", team)
+print("Players:", players)
+print("Extra needed:", TEAM_SIZE - players)
+'''
+hints = ["First: the apostrophe in Let's ends the text early. Use double quotes.", "Next: one print is missing its closing bracket.", "Last: TEAM_SIZE is text, so Python can't do maths with it. Remove its quotes."]
+expected_output = '''
+Ready? Let's go!
+Team: Red
+Players: 4
+Extra needed: 2
+'''
+[[lessons.exercise.tests]]
+code = 'assert TEAM_SIZE == 6 and type(TEAM_SIZE) is int'
+label = "TEAM_SIZE is a number again"

@@ -1,0 +1,539 @@
+# Speed Challenge. Tests are hidden from the player; labels are shown when one fails.
+
+[[items]]
+unit = 1
+title = "Print a Box"
+prompt = '''
+Print this exactly:
+
+```
++---+
+| ! |
++---+
+```
+'''
+starter = ""
+solution = '''
+print("+---+")
+print("| ! |")
+print("+---+")
+'''
+expected_output = "+---+\n| ! |\n+---+"
+
+[[items]]
+unit = 2
+title = "Name Tag"
+prompt = '''
+Create `first = "Ada"` and `last = "Lovelace"`, then print:
+
+```
+Ada Lovelace
+```
+'''
+starter = ""
+solution = '''
+first = "Ada"
+last = "Lovelace"
+print(first, last)
+'''
+expected_output = "Ada Lovelace"
+[[items.tests]]
+code = 'assert first == "Ada" and last == "Lovelace"'
+label = "Variables first and last exist"
+
+[[items]]
+unit = 3
+title = "Seconds in a Week"
+prompt = '''
+Calculate how many seconds are in a week and store it in `seconds`. Print it.
+'''
+starter = ""
+solution = '''
+seconds = 60 * 60 * 24 * 7
+print(seconds)
+'''
+expected_output = "604800"
+[[items.tests]]
+code = 'assert seconds == 604800'
+label = "seconds is correct"
+
+[[items]]
+unit = 4
+title = "Initials"
+prompt = '''
+Given `name = "grace brewster hopper"`, print the initials in capitals:
+
+```
+GBH
+```
+'''
+starter = '''
+name = "grace brewster hopper"
+'''
+solution = '''
+name = "grace brewster hopper"
+print("".join(word[0] for word in name.split()).upper())
+'''
+expected_output = "GBH"
+
+[[items]]
+unit = 4
+title = "Reverse It"
+prompt = '''
+Ask for a word with `input("Word? ")` and print it backwards.
+
+(For `stressed`, print `desserts`.)
+'''
+starter = ""
+solution = '''
+word = input("Word? ")
+print(word[::-1])
+'''
+inputs = ["stressed"]
+expected_output = "Word? stressed\ndesserts"
+
+[[items]]
+unit = 6
+title = "Biggest of Three"
+prompt = '''
+Write `biggest(a, b, c)` that **returns** the largest of three numbers. Don't use `max()`!
+'''
+starter = '''
+def biggest(a, b, c):
+    pass
+'''
+solution = '''
+def biggest(a, b, c):
+    if a >= b and a >= c:
+        return a
+    if b >= c:
+        return b
+    return c
+'''
+[[items.tests]]
+code = 'assert biggest(1, 2, 3) == 3 and biggest(3, 2, 1) == 3 and biggest(2, 3, 1) == 3'
+label = "Finds the largest in any position"
+[[items.tests]]
+code = 'assert biggest(5, 5, 1) == 5 and biggest(-1, -5, -3) == -1'
+label = "Handles ties and negatives"
+[[items.tests]]
+code = 'assert "max(" not in open("main.py").read()'
+label = "Doesn't use max()"
+
+[[items]]
+unit = 6
+title = "Leap Year"
+prompt = '''
+Write `is_leap(year)` returning True for leap years:
+
+- divisible by 4, **except**
+- years divisible by 100 are not leap years, **unless** divisible by 400
+'''
+starter = '''
+def is_leap(year):
+    pass
+'''
+solution = '''
+def is_leap(year):
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+'''
+[[items.tests]]
+code = 'assert is_leap(2024) and is_leap(2000)'
+label = "2024 and 2000 are leap years"
+[[items.tests]]
+code = 'assert not is_leap(2023) and not is_leap(1900)'
+label = "2023 and 1900 are not"
+
+[[items]]
+unit = 7
+title = "Sum of Evens"
+prompt = '''
+Write `sum_evens(n)` that **returns** the sum of all even numbers from 1 to `n` (inclusive).
+
+`sum_evens(10)` → 30
+'''
+starter = '''
+def sum_evens(n):
+    pass
+'''
+solution = '''
+def sum_evens(n):
+    return sum(i for i in range(2, n + 1, 2))
+'''
+[[items.tests]]
+code = 'assert sum_evens(10) == 30'
+label = "sum_evens(10) is 30"
+[[items.tests]]
+code = 'assert sum_evens(1) == 0 and sum_evens(2) == 2 and sum_evens(7) == 12'
+label = "Small values work"
+
+[[items]]
+unit = 7
+title = "FizzBuzz"
+prompt = '''
+Print the numbers 1 to 15, but:
+
+- multiples of 3 → `Fizz`
+- multiples of 5 → `Buzz`
+- multiples of both → `FizzBuzz`
+'''
+starter = ""
+solution = '''
+for i in range(1, 16):
+    if i % 15 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)
+'''
+expected_output = "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"
+
+[[items]]
+unit = 7
+title = "Count Vowels"
+prompt = '''
+Write `count_vowels(text)` that **returns** how many vowels (a, e, i, o, u) are in the text, ignoring case.
+'''
+starter = '''
+def count_vowels(text):
+    pass
+'''
+solution = '''
+def count_vowels(text):
+    return sum(1 for ch in text.lower() if ch in "aeiou")
+'''
+[[items.tests]]
+code = 'assert count_vowels("Hello World") == 3'
+label = "\"Hello World\" has 3"
+[[items.tests]]
+code = 'assert count_vowels("AEIOU") == 5 and count_vowels("xyz") == 0 and count_vowels("") == 0'
+label = "Capitals, none, and empty"
+
+[[items]]
+unit = 8
+title = "Double Trouble"
+prompt = '''
+Write `doubled(nums)` that **returns a new list** with every number doubled. Don't change the original list.
+'''
+starter = '''
+def doubled(nums):
+    pass
+'''
+solution = '''
+def doubled(nums):
+    return [n * 2 for n in nums]
+'''
+[[items.tests]]
+code = 'assert doubled([1, 2, 3]) == [2, 4, 6] and doubled([]) == []'
+label = "Doubles each number"
+[[items.tests]]
+code = '''
+original = [1, 2]
+doubled(original)
+assert original == [1, 2], "Don't modify the original list"
+'''
+label = "Leaves the original list alone"
+
+[[items]]
+unit = 8
+title = "Second Largest"
+prompt = '''
+Write `second_largest(nums)` returning the second-biggest **distinct** number.
+
+`second_largest([4, 9, 2, 9, 7])` → 7
+'''
+starter = '''
+def second_largest(nums):
+    pass
+'''
+solution = '''
+def second_largest(nums):
+    return sorted(set(nums))[-2]
+'''
+[[items.tests]]
+code = 'assert second_largest([4, 9, 2, 9, 7]) == 7'
+label = "Ignores duplicates of the largest"
+[[items.tests]]
+code = 'assert second_largest([1, 2]) == 1 and second_largest([-3, -1, -2]) == -2'
+label = "Small lists and negatives"
+
+[[items]]
+unit = 9
+title = "Word Lengths"
+prompt = '''
+Write `word_lengths(sentence)` that **returns a dict** mapping each word to its length.
+
+`word_lengths("hi there")` → `{"hi": 2, "there": 5}`
+'''
+starter = '''
+def word_lengths(sentence):
+    pass
+'''
+solution = '''
+def word_lengths(sentence):
+    return {w: len(w) for w in sentence.split()}
+'''
+[[items.tests]]
+code = 'assert word_lengths("hi there") == {"hi": 2, "there": 5}'
+label = "Example works"
+[[items.tests]]
+code = 'assert word_lengths("") == {}'
+label = "Empty sentence gives {}"
+
+[[items]]
+unit = 9
+title = "Most Frequent"
+prompt = '''
+Write `most_frequent(items)` that **returns** the item that appears most often in a list.
+'''
+starter = '''
+def most_frequent(items):
+    pass
+'''
+solution = '''
+def most_frequent(items):
+    counts = {}
+    for x in items:
+        counts[x] = counts.get(x, 0) + 1
+    return max(counts, key=counts.get)
+'''
+[[items.tests]]
+code = 'assert most_frequent(["a", "b", "a"]) == "a" and most_frequent([3, 1, 3, 2, 3]) == 3'
+label = "Finds the most common item"
+
+[[items]]
+unit = 10
+title = "Palindrome"
+prompt = '''
+Write `is_palindrome(text)` returning True if the text reads the same backwards, **ignoring case and spaces**.
+
+`is_palindrome("Never odd or even")` → True
+'''
+starter = '''
+def is_palindrome(text):
+    pass
+'''
+solution = '''
+def is_palindrome(text):
+    clean = text.replace(" ", "").lower()
+    return clean == clean[::-1]
+'''
+[[items.tests]]
+code = 'assert is_palindrome("Never odd or even") and is_palindrome("racecar")'
+label = "Detects palindromes"
+[[items.tests]]
+code = 'assert not is_palindrome("python")'
+label = "Rejects non-palindromes"
+
+[[items]]
+unit = 10
+title = "Clamp"
+prompt = '''
+Write `clamp(value, low, high)` that returns `value`, but never below `low` or above `high`.
+
+`clamp(15, 0, 10)` → 10
+'''
+starter = '''
+def clamp(value, low, high):
+    pass
+'''
+solution = '''
+def clamp(value, low, high):
+    return max(low, min(value, high))
+'''
+[[items.tests]]
+code = 'assert clamp(15, 0, 10) == 10 and clamp(-5, 0, 10) == 0 and clamp(5, 0, 10) == 5'
+label = "Clamps high, low and in-range values"
+
+[[items]]
+unit = 11
+title = "Safe Average"
+prompt = '''
+Write `safe_average(nums)` that returns the average, or `None` if the list is empty (no crashing!).
+'''
+starter = '''
+def safe_average(nums):
+    return sum(nums) / len(nums)
+'''
+solution = '''
+def safe_average(nums):
+    if not nums:
+        return None
+    return sum(nums) / len(nums)
+'''
+[[items.tests]]
+code = 'assert safe_average([2, 4]) == 3'
+label = "Averages normally"
+[[items.tests]]
+code = 'assert safe_average([]) is None'
+label = "Empty list gives None"
+
+[[items]]
+unit = 13
+title = "Rectangle Class"
+prompt = '''
+Create a class `Rectangle(width, height)` with methods `area()` and `perimeter()`.
+'''
+starter = ""
+solution = '''
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+'''
+[[items.tests]]
+code = 'assert Rectangle(3, 4).area() == 12'
+label = "area() works"
+[[items.tests]]
+code = 'assert Rectangle(3, 4).perimeter() == 14'
+label = "perimeter() works"
+
+[[items]]
+unit = 14
+title = "Flatten"
+prompt = '''
+Write `flatten(lists)` that turns a list of lists into one list.
+
+`flatten([[1, 2], [3], []])` → `[1, 2, 3]`
+'''
+starter = '''
+def flatten(lists):
+    pass
+'''
+solution = '''
+def flatten(lists):
+    return [x for inner in lists for x in inner]
+'''
+[[items.tests]]
+code = 'assert flatten([[1, 2], [3], []]) == [1, 2, 3] and flatten([]) == []'
+label = "Flattens lists"
+
+[[items]]
+unit = 17
+title = "Maybe Nothing"
+prompt = '''
+Write `shout(text)`. Return the text in UPPERCASE, or `""` if `text` is `None`.
+'''
+starter = '''
+def shout(text: str | None) -> str:
+    pass
+'''
+solution = '''
+def shout(text: str | None) -> str:
+    if text is None:
+        return ""
+    return text.upper()
+'''
+[[items.tests]]
+code = 'assert shout("hey") == "HEY" and shout("") == ""'
+label = "Uppercases text"
+[[items.tests]]
+code = 'assert shout(None) == ""'
+label = "Handles None"
+
+[[items]]
+unit = 17
+title = "Dig It Out"
+prompt = '''
+Write `names(data)`. `data` looks like `{"users": [{"name": "Al"}, {"name": "Bo"}]}`.
+
+Return a list of the names: `["Al", "Bo"]`
+'''
+starter = '''
+def names(data):
+    pass
+'''
+solution = '''
+def names(data):
+    result = []
+    for user in data["users"]:
+        result.append(user["name"])
+    return result
+'''
+[[items.tests]]
+code = 'assert names({"users": [{"name": "Al"}, {"name": "Bo"}]}) == ["Al", "Bo"]'
+label = "Finds every name"
+[[items.tests]]
+code = 'assert names({"users": []}) == []'
+label = "No users gives an empty list"
+
+[[items]]
+unit = 18
+title = "Merge Settings"
+prompt = '''
+Write `merge(defaults, saved)`. Return a **new** dict with the defaults, replaced by anything in `saved`. Don't change `defaults`.
+'''
+starter = '''
+def merge(defaults, saved):
+    pass
+'''
+solution = '''
+def merge(defaults, saved):
+    result = defaults.copy()
+    result.update(saved)
+    return result
+'''
+[[items.tests]]
+code = 'assert merge({"a": 1, "b": 2}, {"b": 5}) == {"a": 1, "b": 5}'
+label = "Merges the two"
+[[items.tests]]
+code = '''
+d = {"a": 1}
+merge(d, {"a": 9})
+assert d == {"a": 1}, "defaults was changed"
+'''
+label = "Leaves defaults alone"
+
+[[items]]
+unit = 19
+title = "Make a Tag"
+prompt = '''
+Write `tag(name, text)` that returns the text inside an HTML tag.
+
+`tag("p", "Hi")` → `"<p>Hi</p>"`
+'''
+starter = '''
+def tag(name, text):
+    pass
+'''
+solution = '''
+def tag(name, text):
+    return f"<{name}>{text}</{name}>"
+'''
+[[items.tests]]
+code = 'assert tag("p", "Hi") == "<p>Hi</p>" and tag("h1", "") == "<h1></h1>"'
+label = "Makes tags"
+
+[[items]]
+unit = 19
+title = "Run the Right Action"
+prompt = '''
+Write `handle(actions, event)`. `actions` is a dict of event name → function.
+
+Call the function and return its result. Return `None` if the event isn't there.
+'''
+starter = '''
+def handle(actions, event):
+    pass
+'''
+solution = '''
+def handle(actions, event):
+    if event in actions:
+        return actions[event]()
+    return None
+'''
+[[items.tests]]
+code = 'assert handle({"a": lambda: 5}, "a") == 5'
+label = "Runs the function"
+[[items.tests]]
+code = 'assert handle({"a": lambda: 5}, "z") is None and handle({}, "a") is None'
+label = "Ignores unknown events"

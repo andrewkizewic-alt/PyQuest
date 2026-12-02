@@ -1,0 +1,386 @@
+id = "dicts"
+number = 9
+title = "Dictionaries & Sets"
+icon = "🗂️"
+description = "Look things up by name instead of position with dictionaries, count things like a pro, and remove duplicates with sets."
+
+[[lessons]]
+id = "u9_dicts"
+title = "Dictionaries"
+body = '''
+# Key → value
+
+A **dictionary** (`dict`) stores pairs: a **key** you look up, and the **value** it gives you. Like a real dictionary: word → meaning.
+
+```python
+person = {
+    "name": "Ada",
+    "age": 36,
+    "city": "London",
+}
+print(person["name"])     # Ada
+```
+
+## Adding and changing
+
+```python
+person["age"] = 37            # change
+person["job"] = "Engineer"    # add a new key
+del person["city"]            # remove
+```
+
+## Missing keys
+
+```python
+print(person["email"])        # KeyError!
+print(person.get("email"))    # None, no crash
+print(person.get("email", "unknown"))  # a default value
+```
+
+## Checking for a key
+
+```python
+if "job" in person:
+    print("Has a job")
+```
+
+> 💡 JSON from web APIs looks almost exactly like Python dictionaries. You'll use dicts constantly when working with AI-generated code that talks to APIs.
+'''
+example = '''
+capitals = {"France": "Paris", "Japan": "Tokyo", "Brazil": "Brasília"}
+country = input("Pick a country (France, Japan, Brazil): ")
+print("Capital:", capitals.get(country, "I don't know that one!"))
+
+capitals["Kenya"] = "Nairobi"
+print(len(capitals), "countries known")
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+stock = {"apples": 5, "pears": 2}
+stock["apples"] += 3
+print(stock.get("pears", 0) + stock["apples"])
+'''
+choices = ["10", "8", "7", "Error: KeyError"]
+answer = 0
+explain = "apples becomes 5 + 3 = 8. pears is 2. 2 + 8 = 10."
+
+[lessons.exercise]
+prompt = '''
+Make a tiny phone book.
+
+1. Create `phone_book` with two entries: `"Ana"` → `"555-1234"` and `"Ben"` → `"555-9876"`.
+2. Add `"Cleo"` → `"555-0000"`.
+3. Ask `Name? ` and print the number, or `Not found` if the name isn't in the book.
+
+```
+Name? Cleo
+555-0000
+```
+'''
+starter = '''
+phone_book = {}
+
+name = input("Name? ")
+'''
+solution = '''
+phone_book = {"Ana": "555-1234", "Ben": "555-9876"}
+phone_book["Cleo"] = "555-0000"
+
+name = input("Name? ")
+print(phone_book.get(name, "Not found"))
+'''
+hints = ["phone_book = {\"Ana\": \"555-1234\", \"Ben\": \"555-9876\"}", "phone_book.get(name, \"Not found\") returns the default when the name is missing."]
+inputs = ["Cleo"]
+expected_output = '''
+Name? Cleo
+555-0000
+'''
+[[lessons.exercise.tests]]
+code = 'assert phone_book == {"Ana": "555-1234", "Ben": "555-9876", "Cleo": "555-0000"}'
+label = "phone_book has all three entries"
+[[lessons.exercise.tests]]
+code = '''
+import builtins, io, contextlib
+out = io.StringIO()
+builtins.input = lambda prompt="": "Zed"
+with contextlib.redirect_stdout(out):
+    exec(compile(open("main.py").read(), "main.py", "exec"), {})
+assert "Not found" in out.getvalue()
+'''
+label = "Unknown names print Not found"
+
+[[lessons]]
+id = "u9_looping"
+title = "Looping Over Dictionaries"
+body = '''
+# Three ways to loop
+
+```python
+prices = {"coffee": 3.5, "tea": 2.8, "cake": 4.0}
+
+for item in prices:              # keys
+    print(item)
+
+for price in prices.values():    # values
+    print(price)
+
+for item, price in prices.items():   # both!
+    print(f"{item}: {price}")
+```
+
+`.items()` is the one you'll use most.
+
+## Dictionaries keep their order
+
+Python dicts remember the order you added things in.
+
+## Lists of dictionaries
+
+Real data often looks like this:
+
+```python
+people = [
+    {"name": "Ana", "age": 28},
+    {"name": "Ben", "age": 35},
+]
+for p in people:
+    print(p["name"], "is", p["age"])
+```
+
+That's how a list of records from a database or API usually arrives.
+'''
+example = '''
+grades = {"Ana": 91, "Ben": 78, "Cleo": 85}
+
+for name, grade in grades.items():
+    status = "pass" if grade >= 80 else "keep going"
+    print(f"{name:<5} {grade}  {status}")
+
+print("Class average:", sum(grades.values()) / len(grades))
+'''
+example_note = "`x if condition else y` is a one-line if/else. `{name:<5}` pads the name to 5 characters wide."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+d = {"a": 1, "b": 2, "c": 3}
+total = 0
+for k, v in d.items():
+    if k != "b":
+        total += v
+print(total)
+'''
+choices = ["4", "6", "3", "5"]
+answer = 0
+explain = "It adds the values for \"a\" (1) and \"c\" (3), skipping \"b\". 1 + 3 = 4."
+
+[lessons.exercise]
+prompt = '''
+You have a shopping basket of item → quantity and a price list of item → price.
+
+Calculate the `total` cost of the basket and print it with 2 decimal places:
+
+```
+Total: 6.70
+```
+'''
+starter = '''
+basket = {"apple": 3, "bread": 1, "milk": 2}
+prices = {"apple": 0.5, "bread": 2.2, "milk": 1.5, "eggs": 3.0}
+total = 0
+
+'''
+solution = '''
+basket = {"apple": 3, "bread": 1, "milk": 2}
+prices = {"apple": 0.5, "bread": 2.2, "milk": 1.5, "eggs": 3.0}
+total = 0
+for item, qty in basket.items():
+    total += prices[item] * qty
+print(f"Total: {total:.2f}")
+'''
+hints = ["Loop over basket.items() to get each item and its quantity.", "Look up the price with prices[item] and multiply by the quantity."]
+expected_output = "Total: 6.70"
+[[lessons.exercise.tests]]
+code = 'assert abs(total - 6.7) < 1e-9'
+label = "total is 6.70"
+
+[[lessons]]
+id = "u9_counting"
+title = "Counting with Dictionaries"
+body = '''
+# The counting pattern
+
+"How many times does each thing appear?" is one of the most common questions in programming. Dictionaries answer it beautifully:
+
+```python
+words = ["cat", "dog", "cat", "bird", "cat"]
+counts = {}
+for w in words:
+    counts[w] = counts.get(w, 0) + 1
+print(counts)   # {'cat': 3, 'dog': 1, 'bird': 1}
+```
+
+`counts.get(w, 0)` means "the count so far, or 0 if we haven't seen this word yet".
+
+## Finding the most common
+
+```python
+top = max(counts, key=counts.get)
+print(top)   # cat
+```
+
+`key=counts.get` tells `max` to compare the *counts*, not the words themselves.
+
+> 💡 Python also has `collections.Counter`, which does this in one line. You'll often see it in AI-generated code. Now you know what it's doing under the hood!
+'''
+example = '''
+sentence = "the cat and the hat and the bat"
+counts = {}
+for word in sentence.split():
+    counts[word] = counts.get(word, 0) + 1
+
+for word, n in counts.items():
+    print(word, "★" * n)
+print("Most common:", max(counts, key=counts.get))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+counts = {}
+for ch in "hello":
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts["l"], len(counts))
+'''
+choices = ["2 4", "2 5", "1 4", "2 3"]
+answer = 0
+explain = "\"l\" appears twice. The unique letters are h, e, l, o, so there are 4 keys."
+
+[lessons.exercise]
+prompt = '''
+Count how many times each **letter** appears in a word the user types (ignore case, so `A` and `a` are the same).
+
+Store the result in `counts`, then print the letter that appears most often and its count:
+
+```
+Word? Banana
+Most common: a (3)
+```
+'''
+starter = '''
+word = input("Word? ")
+counts = {}
+
+'''
+solution = '''
+word = input("Word? ")
+counts = {}
+for ch in word.lower():
+    counts[ch] = counts.get(ch, 0) + 1
+top = max(counts, key=counts.get)
+print(f"Most common: {top} ({counts[top]})")
+'''
+hints = ["Loop over word.lower() so capitals don't matter.", "counts[ch] = counts.get(ch, 0) + 1, then top = max(counts, key=counts.get)"]
+inputs = ["Banana"]
+expected_output = '''
+Word? Banana
+Most common: a (3)
+'''
+[[lessons.exercise.tests]]
+code = 'assert counts == {"b": 1, "a": 3, "n": 2}, f"counts is {counts}"'
+label = "counts is {'b': 1, 'a': 3, 'n': 2}"
+
+[[lessons]]
+id = "u9_sets"
+title = "Sets: No Duplicates"
+body = '''
+# Sets
+
+A **set** is an unordered collection with **no duplicates**:
+
+```python
+tags = {"python", "code", "python", "fun"}
+print(tags)          # {'python', 'code', 'fun'} (order may vary)
+print(len(tags))     # 3
+```
+
+## Removing duplicates from a list
+
+```python
+emails = ["a@x.com", "b@x.com", "a@x.com"]
+unique = set(emails)
+print(len(unique))   # 2
+```
+
+## Super-fast membership
+
+`x in some_set` is very fast even for huge sets, much faster than searching a list.
+
+## Set maths
+
+```python
+a = {"Ana", "Ben", "Cleo"}
+b = {"Ben", "Dan"}
+print(a & b)   # {'Ben'}                       in both
+print(a | b)   # {'Ana', 'Ben', 'Cleo', 'Dan'} in either
+print(a - b)   # {'Ana', 'Cleo'}               in a but not b
+```
+
+> 💡 An empty set is `set()`, not `{}`. `{}` makes an empty *dictionary*.
+'''
+example = '''
+monday = {"Ana", "Ben", "Cleo", "Dan"}
+tuesday = {"Ben", "Dan", "Eve"}
+
+print("Came both days:", sorted(monday & tuesday))
+print("Came at least once:", sorted(monday | tuesday))
+print("Only Monday:", sorted(monday - tuesday))
+'''
+example_note = "sorted() turns the set into a sorted list so the output order is predictable."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+nums = [3, 1, 3, 2, 1, 3]
+print(len(set(nums)))
+'''
+choices = ["3", "6", "2", "1"]
+answer = 0
+explain = "The set keeps one of each value: {1, 2, 3}, which has 3 items."
+
+[lessons.exercise]
+prompt = '''
+Two friends list the films they've seen. Using **sets**, create:
+
+- `both`: films they've **both** seen
+- `only_ana`: films only Ana has seen
+
+Print each as a **sorted list**:
+```
+['Alien', 'Up']
+['Jaws']
+```
+'''
+starter = '''
+ana = ["Up", "Jaws", "Alien", "Up"]
+ben = ["Alien", "Up", "Heat"]
+
+'''
+solution = '''
+ana = ["Up", "Jaws", "Alien", "Up"]
+ben = ["Alien", "Up", "Heat"]
+both = set(ana) & set(ben)
+only_ana = set(ana) - set(ben)
+print(sorted(both))
+print(sorted(only_ana))
+'''
+hints = ["Turn each list into a set with set(...).", "& gives the overlap, - gives what's only in the first set."]
+expected_output = '''
+['Alien', 'Up']
+['Jaws']
+'''
+[[lessons.exercise.tests]]
+code = 'assert isinstance(both, set) and isinstance(only_ana, set), "both and only_ana should be sets"'
+label = "both and only_ana are sets"

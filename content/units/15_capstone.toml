@@ -1,0 +1,475 @@
+id = "capstone"
+number = 15
+title = "Capstone & Reading AI Code"
+icon = "🏆"
+description = "Put it all together: plan and build small real programs, then sharpen the skill every vibe coder needs, reading and checking AI-generated code."
+
+[[lessons]]
+id = "u15_planning"
+title = "Planning a Program"
+body = '''
+# From idea to code
+
+Big programs are just small pieces put together. Before writing code, **plan**:
+
+1. **What goes in?** (user input, a file, a list…)
+2. **What comes out?** (printed text, a file, a return value…)
+3. **What are the steps?** Write them in plain English first.
+4. **What could go wrong?** (empty input, bad numbers…)
+
+## Example: a word-counter
+
+> Input: a sentence. Output: each word and how often it appears, most common first.
+
+Steps:
+
+1. Read the sentence, lowercase it
+2. Split it into words
+3. Count each word with a dict
+4. Sort by count, highest first
+5. Print each word and its count
+
+Each step is now something you already know how to do!
+
+> 💡 This is also *exactly* how to write good prompts for AI coding tools: clear inputs, outputs and steps. And when you understand each step, you can check what the AI gives you.
+'''
+example = '''
+# Word counter: the plan turned into code
+sentence = input("Type a sentence: ")
+
+# 1-2. lowercase and split
+words = sentence.lower().split()
+
+# 3. count
+counts = {}
+for w in words:
+    counts[w] = counts.get(w, 0) + 1
+
+# 4. sort by count, highest first
+ranked = sorted(counts.items(), key=lambda pair: pair[1], reverse=True)
+
+# 5. print
+for word, n in ranked:
+    print(f"{word}: {n}")
+'''
+
+[lessons.quiz]
+question = "You're asked to \"find the average of the numbers in a file\". Which is the best FIRST step?"
+choices = ["Write down the steps: read lines, convert to numbers, sum, divide by count", "Start typing code and see what happens", "Ask for the code and paste it in without reading it", "Learn a new library for averages"]
+answer = 0
+explain = "Planning the steps first turns a vague task into small pieces you already know how to code."
+
+[lessons.exercise]
+prompt = '''
+Write a function `word_report(text)` that **returns a list of (word, count) tuples**, most common first. Ignore case. For equal counts, sort alphabetically.
+
+```python
+word_report("The cat and the hat")
+# [("the", 2), ("and", 1), ("cat", 1), ("hat", 1)]
+```
+
+Plan it first. Each step is something from an earlier unit!
+'''
+starter = '''
+def word_report(text):
+    # 1. lowercase + split
+    # 2. count with a dict
+    # 3. sort: highest count first, then alphabetically
+    pass
+'''
+solution = '''
+def word_report(text):
+    counts = {}
+    for w in text.lower().split():
+        counts[w] = counts.get(w, 0) + 1
+    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+'''
+hints = ["Build counts like in Unit 9, then return sorted(counts.items(), key=...)", "To sort by count descending then word ascending: key=lambda pair: (-pair[1], pair[0])"]
+[[lessons.exercise.tests]]
+code = 'assert word_report("The cat and the hat") == [("the", 2), ("and", 1), ("cat", 1), ("hat", 1)]'
+label = "Example from the task"
+[[lessons.exercise.tests]]
+code = 'assert word_report("b a B a b") == [("b", 3), ("a", 2)] and word_report("") == []'
+label = "Ignores case, handles empty text"
+
+[[lessons]]
+id = "u15_guessing_game"
+title = "Project: Number Guessing Game"
+body = '''
+# Let's build a game
+
+**Spec:** The computer picks a secret number from 1 to 100. The player guesses; after each guess, say "Too low" or "Too high". When they get it, say how many guesses it took.
+
+**Plan:**
+
+1. Pick the secret with `random.randint`
+2. Loop: ask for a guess (handle non-numbers with `try`)
+3. Compare, give a hint, count guesses
+4. When correct, print the result and stop
+
+## Making it testable
+
+Randomness makes programs hard to check. A professional trick is to put the logic in a **function that takes the secret as a parameter**:
+
+```python
+def play(secret):
+    ...
+
+import random
+play(random.randint(1, 100))
+```
+
+Now a test can call `play(42)` and know the answer. Separating *logic* from *randomness* (and from input/output) is one of the most valuable habits in programming.
+'''
+example = '''
+import random
+
+def play(secret):
+    guesses = 0
+    while True:
+        try:
+            guess = int(input("Guess (1-100): "))
+        except ValueError:
+            print("Numbers only, please!")
+            continue
+        guesses += 1
+        if guess < secret:
+            print("Too low")
+        elif guess > secret:
+            print("Too high")
+        else:
+            print(f"Correct! {guesses} guesses.")
+            return guesses
+
+play(random.randint(1, 100))
+'''
+example_note = "Play a round! Tip: always guess the middle of the remaining range and you'll never need more than 7 guesses."
+
+[lessons.quiz]
+question = "Why does the game put its logic in play(secret) instead of using random directly inside?"
+choices = ["So it can be tested with a known secret number", "Because functions run faster", "Because random only works at the top level", "It's required by Python"]
+answer = 0
+explain = "Passing the secret in means a test can call play(42) and know the exact answer. That's separating logic from randomness."
+
+[lessons.exercise]
+prompt = '''
+Write `play(secret)` for the guessing game:
+
+- Ask `Guess? ` repeatedly
+- Print `Too low` / `Too high` for wrong guesses
+- If the input isn't a whole number, print `Numbers only` (and don't count it as a guess)
+- When correct, print `Got it in N guesses` and **return** N
+
+**Don't** call `play` yourself. The checker calls `play(42)` and types: `50`, `abc`, `30`, `42`.
+
+Expected output:
+```
+Guess? 50
+Too high
+Guess? abc
+Numbers only
+Guess? 30
+Too low
+Guess? 42
+Got it in 3 guesses
+```
+'''
+starter = '''
+def play(secret):
+    guess = int(input("Guess? "))
+'''
+solution = '''
+def play(secret):
+    guesses = 0
+    while True:
+        try:
+            guess = int(input("Guess? "))
+        except ValueError:
+            print("Numbers only")
+            continue
+        guesses += 1
+        if guess < secret:
+            print("Too low")
+        elif guess > secret:
+            print("Too high")
+        else:
+            print(f"Got it in {guesses} guesses")
+            return guesses
+'''
+hints = ["Use while True: with a try/except ValueError around int(input(...)). Use continue for bad input.", "Keep a guesses counter. When the guess is right, print and return guesses."]
+[[lessons.exercise.tests]]
+code = '''
+import builtins, io, contextlib
+answers = iter(["50", "abc", "30", "42"])
+out = io.StringIO()
+def fake_input(prompt=""):
+    value = next(answers)
+    out.write(prompt + value + "\n")
+    return value
+builtins.input = fake_input
+with contextlib.redirect_stdout(out):
+    result = play(42)
+expected = "Guess? 50\nToo high\nGuess? abc\nNumbers only\nGuess? 30\nToo low\nGuess? 42\nGot it in 3 guesses"
+got = out.getvalue().strip()
+assert got == expected, "Output was:\n" + got
+assert result == 3, f"play should return 3, returned {result!r}"
+'''
+label = "play(42) with guesses 50, abc, 30, 42"
+[[lessons.exercise.tests]]
+code = '''
+import builtins, io, contextlib
+answers = iter(["7"])
+builtins.input = lambda prompt="": next(answers)
+with contextlib.redirect_stdout(io.StringIO()):
+    assert play(7) == 1
+'''
+label = "First-guess win returns 1"
+
+[[lessons]]
+id = "u15_todo"
+title = "Project: To-Do Manager"
+body = '''
+# A real little app
+
+Let's build a command-driven to-do list that **saves to a file**, using classes, lists, files and JSON together.
+
+**Commands:** `add <task>`, `done <number>`, `list`, `quit`
+
+**Design:**
+
+- A `TodoList` class holds a list of task dicts like `{"title": "...", "done": False}`
+- Methods: `add(title)`, `complete(index)`, `lines()` (returns display lines), `save(path)`, `load(path)`
+- A small loop reads commands and calls the methods
+
+Keeping the class free of `input()` and `print()` makes it easy to test, and easy to reuse later in a GUI or web app.
+
+```python
+todo = TodoList()
+todo.add("Learn Python")
+todo.add("Build something cool")
+todo.complete(1)
+print("\n".join(todo.lines()))
+# [x] 1. Learn Python
+# [ ] 2. Build something cool
+```
+'''
+example = '''
+import json
+
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, title):
+        self.tasks.append({"title": title, "done": False})
+
+    def complete(self, number):
+        self.tasks[number - 1]["done"] = True
+
+    def lines(self):
+        return [f"[{'x' if t['done'] else ' '}] {i}. {t['title']}"
+                for i, t in enumerate(self.tasks, start=1)]
+
+todo = TodoList()
+while True:
+    command = input("> ").strip()
+    if command == "quit":
+        break
+    elif command.startswith("add "):
+        todo.add(command[4:])
+    elif command.startswith("done "):
+        todo.complete(int(command[5:]))
+    elif command == "list":
+        print("\n".join(todo.lines()) or "(empty)")
+    else:
+        print("Commands: add <task>, done <n>, list, quit")
+'''
+example_note = "Try: add buy milk → add learn python → done 1 → list → quit"
+
+[lessons.quiz]
+question = "Why keep input() and print() OUT of the TodoList class?"
+choices = ["So the class can be tested and reused (e.g. in a GUI or web app)", "Because classes can't call print()", "It makes the code run faster", "input() only works at the top level"]
+answer = 0
+explain = "A class that just manages data can be tested directly and reused anywhere. The input/print part is a thin layer on top."
+
+[lessons.exercise]
+prompt = '''
+Build the `TodoList` class:
+
+- `__init__`: starts with an empty `tasks` list
+- `add(title)`: adds `{"title": title, "done": False}`
+- `complete(number)`: marks task **number** (starting at 1) as done
+- `lines()`: returns a list of strings like `"[x] 1. Learn Python"` / `"[ ] 2. Build app"`
+- `save(path)` / `load(path)`: save `tasks` to a JSON file and load them back
+
+The checker tests the class directly.
+'''
+starter = '''
+import json
+
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, title):
+        pass
+'''
+solution = '''
+import json
+
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, title):
+        self.tasks.append({"title": title, "done": False})
+
+    def complete(self, number):
+        self.tasks[number - 1]["done"] = True
+
+    def lines(self):
+        result = []
+        for i, task in enumerate(self.tasks, start=1):
+            mark = "x" if task["done"] else " "
+            result.append(f"[{mark}] {i}. {task['title']}")
+        return result
+
+    def save(self, path):
+        with open(path, "w") as f:
+            json.dump(self.tasks, f)
+
+    def load(self, path):
+        with open(path) as f:
+            self.tasks = json.load(f)
+'''
+hints = ["complete(number) uses self.tasks[number - 1] because lists start at 0 but people count from 1.", "save: json.dump(self.tasks, f). load: self.tasks = json.load(f)"]
+[[lessons.exercise.tests]]
+code = '''
+t = TodoList()
+t.add("Learn Python")
+t.add("Build app")
+t.complete(1)
+assert t.lines() == ["[x] 1. Learn Python", "[ ] 2. Build app"], t.lines()
+'''
+label = "add, complete and lines work"
+[[lessons.exercise.tests]]
+code = '''
+t = TodoList()
+t.add("Persist me")
+t.save("todo_check.json")
+t2 = TodoList()
+t2.load("todo_check.json")
+assert t2.tasks == [{"title": "Persist me", "done": False}]
+'''
+label = "save then load restores the tasks"
+
+[[lessons]]
+id = "u15_reading_ai"
+title = "Reading AI-Generated Code"
+body = '''
+# Trust, but verify
+
+AI tools write code fast, but they can be confidently wrong. Now that you know Python, here's a checklist for reading what they give you:
+
+## 1. Skim the structure
+Look at the `import`s, `def`s and `class`es first. What are the pieces? Does each name make sense?
+
+## 2. Trace a simple example by hand
+Pick a tiny input and follow it line by line. What would actually happen?
+
+## 3. Check the edges
+What if the list is **empty**? The input isn't a number? The key is **missing**? The number is **0**? AI code often handles the happy path only.
+
+## 4. Watch for red flags
+- `except:` or `except Exception: pass`, which hide errors silently
+- Off-by-one ranges like `range(1, len(x))` that skip the first item
+- Mutating a list while looping over it
+- `=` vs `==`, `is` vs `==` for numbers and strings
+- Made-up functions or modules that don't exist
+
+## 5. Run it, and test it
+Run with real input, then with weird input. If something's off, you now have the skills to find out *why*.
+
+> 💡 You don't need to write every line yourself. You need to be able to **read**, **question** and **fix** code. That's exactly what you've been practising, and Units 16 to 18 are all about it.
+'''
+example = '''
+# An "AI-written" helper. Can you spot what's wrong before running it?
+def average_rating(reviews):
+    """Return the average star rating from a list of review dicts."""
+    total = 0
+    for i in range(1, len(reviews)):
+        total += reviews[i]["stars"]
+    try:
+        return total / len(reviews)
+    except:
+        return 0
+
+reviews = [{"stars": 5}, {"stars": 3}, {"stars": 4}]
+print(average_rating(reviews))   # should be 4.0
+print(average_rating([]))        # should be 0
+'''
+example_note = "The output looks plausible but it's wrong! Spot the off-by-one and the bare except."
+
+[lessons.quiz]
+question = "An AI gives you this. What's the bug?"
+code = '''
+def remove_negatives(nums):
+    for n in nums:
+        if n < 0:
+            nums.remove(n)
+    return nums
+
+print(remove_negatives([-1, -2, 3]))
+'''
+choices = ["It removes items from the list while looping over it, so it skips some", "remove() doesn't exist for lists", "The return is in the wrong place", "Nothing, it prints [3]"]
+answer = 0
+explain = "Removing -1 shifts -2 into the spot the loop just checked, so -2 is skipped and the result is [-2, 3]. Build a new list instead: [n for n in nums if n >= 0]."
+
+[lessons.exercise]
+prompt = '''
+An AI wrote `average_rating`, and it has **three** problems:
+
+1. It skips the first review
+2. It uses a bare `except:` that hides real errors
+3. Reviews **without** a `"stars"` key crash it. They should be **ignored**
+
+Fix it so it:
+- averages the `"stars"` of every review that has them
+- returns `0` if there are no rated reviews
+- has no bare `except`
+'''
+starter = '''
+def average_rating(reviews):
+    """Return the average star rating from a list of review dicts."""
+    total = 0
+    for i in range(1, len(reviews)):
+        total += reviews[i]["stars"]
+    try:
+        return total / len(reviews)
+    except:
+        return 0
+'''
+solution = '''
+def average_rating(reviews):
+    """Return the average star rating from a list of review dicts."""
+    stars = [r["stars"] for r in reviews if "stars" in r]
+    if not stars:
+        return 0
+    return sum(stars) / len(stars)
+'''
+hints = ["Collect the ratings first: [r[\"stars\"] for r in reviews if \"stars\" in r]", "If that list is empty, return 0. Otherwise sum / len. No try needed!"]
+[[lessons.exercise.tests]]
+code = 'assert average_rating([{"stars": 5}, {"stars": 3}, {"stars": 4}]) == 4.0'
+label = "Averages all reviews (including the first)"
+[[lessons.exercise.tests]]
+code = 'assert average_rating([{"stars": 4}, {"text": "meh"}, {"stars": 2}]) == 3.0'
+label = "Ignores reviews without stars"
+[[lessons.exercise.tests]]
+code = 'assert average_rating([]) == 0 and average_rating([{"text": "hi"}]) == 0'
+label = "Returns 0 when there are no ratings"
+[[lessons.exercise.tests]]
+code = '''
+import re
+assert not re.search(r"except\s*:", open("main.py").read()), "Remove the bare except:"
+'''
+label = "No bare except:"

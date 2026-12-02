@@ -1,0 +1,416 @@
+id = "loops"
+number = 7
+title = "Loops"
+icon = "🔁"
+description = "Make the computer do the repetitive work: while loops, for loops, range(), break and continue, and the classic loop patterns."
+
+[[lessons]]
+id = "u7_while"
+title = "while Loops"
+body = '''
+# Repeating while something is true
+
+A `while` loop keeps running its block **as long as the condition stays True**:
+
+```python
+count = 1
+while count <= 3:
+    print("Count is", count)
+    count += 1
+print("Done!")
+```
+
+Each time round, Python checks the condition again. When `count` becomes 4, `4 <= 3` is False, and the loop ends.
+
+## Infinite loops
+
+If nothing inside the loop ever makes the condition False, it runs forever:
+
+```python
+count = 1
+while count <= 3:
+    print(count)    # forgot count += 1, so this never ends!
+```
+
+PyQuest stops programs that run too long, so don't worry if it happens. Just add the missing update.
+
+> 💡 Every `while` loop needs three things: a starting value, a condition, and something inside that moves towards making the condition False.
+'''
+example = '''
+countdown = 5
+while countdown > 0:
+    print(countdown)
+    countdown -= 1
+print("Lift off! 🚀")
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+n = 1
+while n < 20:
+    n = n * 3
+print(n)
+'''
+choices = ["27", "9", "20", "18"]
+answer = 0
+explain = "n goes 1 → 3 → 9 → 27. When n is 27, 27 < 20 is False, so the loop stops and 27 is printed."
+
+[lessons.exercise]
+prompt = '''
+Write a "guess the password" loop. Keep asking `Password? ` until the user types `swordfish`, then print `Welcome!`.
+
+```
+Password? hello
+Password? letmein
+Password? swordfish
+Welcome!
+```
+'''
+starter = '''
+guess = input("Password? ")
+
+print("Welcome!")
+'''
+solution = '''
+guess = input("Password? ")
+while guess != "swordfish":
+    guess = input("Password? ")
+print("Welcome!")
+'''
+hints = ["Loop while the guess is NOT the password: while guess != \"swordfish\":", "Inside the loop, ask again and store the new answer in guess."]
+inputs = ["hello", "letmein", "swordfish"]
+expected_output = '''
+Password? hello
+Password? letmein
+Password? swordfish
+Welcome!
+'''
+
+[[lessons]]
+id = "u7_for_range"
+title = "for Loops & range()"
+body = '''
+# for loops
+
+A `for` loop goes through items **one at a time**:
+
+```python
+for letter in "cat":
+    print(letter)
+```
+
+prints `c`, `a`, `t` on separate lines. The variable `letter` takes each value in turn.
+
+## range(): counting
+
+`range()` produces a sequence of numbers to loop over:
+
+```python
+for i in range(5):        # 0, 1, 2, 3, 4
+    print(i)
+
+for i in range(1, 6):     # 1, 2, 3, 4, 5
+    print(i)
+
+for i in range(0, 10, 2): # 0, 2, 4, 6, 8 (step of 2)
+    print(i)
+```
+
+Just like slicing, `range(start, stop)` goes up to **but not including** `stop`.
+
+## for or while?
+
+- **for**: you know what you're looping over or how many times
+- **while**: you loop until something happens (like the right password)
+'''
+example = '''
+for i in range(1, 6):
+    print(f"{i} x 7 = {i * 7}")
+
+for char in "Python":
+    print(char, end=" ")
+print()
+'''
+example_note = "end=\" \" makes print finish with a space instead of a new line. Try changing the range numbers!"
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+for i in range(2, 8, 3):
+    print(i)
+'''
+choices = ["2\n5", "2\n5\n8", "2\n3\n4\n5\n6\n7", "3\n6"]
+answer = 0
+explain = "Start at 2, step by 3: 2, 5. The next would be 8, but stop (8) is never included."
+
+[lessons.exercise]
+prompt = '''
+Ask for a number `n`, then print a countdown from `n` to 1, followed by `Go!`.
+
+```
+Start at? 3
+3
+2
+1
+Go!
+```
+
+Use a `for` loop with `range`.
+'''
+starter = '''
+n = int(input("Start at? "))
+
+'''
+solution = '''
+n = int(input("Start at? "))
+for i in range(n, 0, -1):
+    print(i)
+print("Go!")
+'''
+hints = ["range can count backwards with a step of -1.", "range(n, 0, -1) gives n, n-1, ... 1"]
+inputs = ["3"]
+expected_output = '''
+Start at? 3
+3
+2
+1
+Go!
+'''
+must_use = [{ text = "for ", why = "Uses a for loop" }, { text = "range(", why = "Uses range()" }]
+
+[[lessons]]
+id = "u7_patterns"
+title = "Loop Patterns: Total, Count, Max"
+body = '''
+# Three patterns you'll use forever
+
+Most loops do one of a few jobs. Learn these and you'll recognise them everywhere.
+
+## 1. Running total (accumulator)
+
+```python
+total = 0
+for n in range(1, 101):
+    total += n
+print(total)   # 5050
+```
+
+Start with `0`, add each item.
+
+## 2. Counting
+
+```python
+vowels = 0
+for ch in "programming":
+    if ch in "aeiou":
+        vowels += 1
+print(vowels)  # 3
+```
+
+Start at `0`, add 1 when something matches.
+
+## 3. Finding the biggest
+
+```python
+biggest = None
+for n in [4, 17, 9, 12]:
+    if biggest is None or n > biggest:
+        biggest = n
+print(biggest)  # 17
+```
+
+Keep the best one seen so far, and replace it when you find better. (The square brackets make a **list** of numbers. You'll learn those in Unit 8.)
+
+> 💡 Python has shortcuts like `sum()` and `max()`, but understanding the loop version is what lets you handle the cases the shortcuts don't cover.
+'''
+example = '''
+text = "the quick brown fox jumps over the lazy dog"
+letters = 0
+spaces = 0
+for ch in text:
+    if ch == " ":
+        spaces += 1
+    else:
+        letters += 1
+print("Letters:", letters)
+print("Spaces:", spaces)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+total = 0
+for i in range(4):
+    total += i
+print(total)
+'''
+choices = ["6", "10", "4", "3"]
+answer = 0
+explain = "range(4) is 0, 1, 2, 3, and 0 + 1 + 2 + 3 = 6."
+
+[lessons.exercise]
+prompt = '''
+Ask how many numbers the user will enter, then read that many numbers and print their **total** and **largest**.
+
+```
+How many? 3
+Number? 4
+Number? 11
+Number? 7
+Total: 22
+Largest: 11
+```
+
+Don't use `sum()` or `max()`. Use the loop patterns!
+'''
+starter = '''
+count = int(input("How many? "))
+total = 0
+largest = None
+
+'''
+solution = '''
+count = int(input("How many? "))
+total = 0
+largest = None
+for _ in range(count):
+    n = int(input("Number? "))
+    total += n
+    if largest is None or n > largest:
+        largest = n
+print("Total:", total)
+print("Largest:", largest)
+'''
+hints = ["Loop count times with for _ in range(count): (the _ means you don't need the counter).", "Inside the loop: read a number, add it to total, and update largest if it's bigger."]
+inputs = ["3", "4", "11", "7"]
+expected_output = '''
+How many? 3
+Number? 4
+Number? 11
+Number? 7
+Total: 22
+Largest: 11
+'''
+[[lessons.exercise.tests]]
+code = '''
+src = open("main.py").read()
+assert "sum(" not in src and "max(" not in src, "Use a loop instead of sum() / max()"
+'''
+label = "Doesn't use sum() or max()"
+
+[[lessons]]
+id = "u7_break_continue"
+title = "break & continue"
+body = '''
+# Controlling a loop
+
+## break: stop the loop now
+
+```python
+for n in range(1, 100):
+    if n * n > 50:
+        print("First square over 50:", n * n)
+        break
+```
+
+As soon as `break` runs, Python jumps out of the loop entirely.
+
+## continue: skip to the next round
+
+```python
+for n in range(1, 8):
+    if n % 3 == 0:
+        continue      # skip multiples of 3
+    print(n)
+```
+
+prints 1, 2, 4, 5, 7.
+
+## The while True pattern
+
+A very common style: loop "forever" and `break` when you're done:
+
+```python
+while True:
+    answer = input("Type quit to stop: ")
+    if answer == "quit":
+        break
+    print("You said", answer)
+```
+
+This is handy when the stopping condition is easiest to check in the middle of the loop.
+'''
+example = '''
+total = 0
+while True:
+    entry = input("Enter a number (or 'done'): ")
+    if entry == "done":
+        break
+    if not entry.isdigit():
+        print("That's not a number, skipping")
+        continue
+    total += int(entry)
+print("Total:", total)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+for i in range(10):
+    if i == 2:
+        continue
+    if i == 5:
+        break
+    print(i, end=" ")
+'''
+choices = ["0 1 3 4", "0 1 2 3 4", "0 1 3 4 5", "0 1"]
+answer = 0
+explain = "2 is skipped by continue, and the loop stops completely at 5 before printing it."
+
+[lessons.exercise]
+prompt = '''
+Build a simple shopping list. Use `while True` to keep asking `Item? `.
+
+- If the user types `done`, stop.
+- If they type nothing (empty), **skip it** with `continue`.
+- Otherwise, count it.
+
+At the end print how many items were added.
+
+```
+Item? milk
+Item?
+Item? eggs
+Item? done
+2 items
+```
+'''
+starter = '''
+count = 0
+while True:
+    item = input("Item? ")
+
+print(count, "items")
+'''
+solution = '''
+count = 0
+while True:
+    item = input("Item? ")
+    if item == "done":
+        break
+    if not item:
+        continue
+    count += 1
+print(count, "items")
+'''
+hints = ["Check for \"done\" first and break.", "if not item: continue skips empty entries."]
+inputs = ["milk", "", "eggs", "done"]
+expected_output = '''
+Item? milk
+Item?
+Item? eggs
+Item? done
+2 items
+'''
+must_use = [{ text = "break", why = "Uses break" }, { text = "continue", why = "Uses continue" }]

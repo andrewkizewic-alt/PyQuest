@@ -1,0 +1,337 @@
+id = "first_steps"
+number = 1
+title = "First Steps"
+icon = "🚀"
+description = "What a program is, how to make Python print things, how to leave notes in your code, and how to read an error message without panicking."
+
+[[lessons]]
+id = "u1_hello"
+title = "Hello, World!"
+body = '''
+# What is a program?
+
+A **program** is a list of instructions for the computer. Python reads your instructions **from top to bottom**, one line at a time, and does exactly what each one says.
+
+The first instruction most people learn is `print`. It shows text on the screen:
+
+```python
+print("Hello, World!")
+```
+
+Three things to notice:
+
+- `print` is the name of a **function**, a built-in command that does a job.
+- The round brackets `( )` hold what you want printed.
+- The text is wrapped in quote marks `"..."`. Text in quotes is called a **string**.
+
+> 💡 You can use double quotes `"hi"` or single quotes `'hi'`. Just make sure the opening and closing quotes match.
+
+## Text with an apostrophe
+
+An apostrophe is the same character as a single quote, so Python thinks the text has ended:
+
+```python
+print('I'm here')    # ❌ the text stops after I
+print("I'm here")    # ✅ use double quotes around it
+```
+
+## More than one line
+
+Each `print` shows its text on a new line:
+
+```python
+print("Line one")
+print("Line two")
+```
+
+Click **Next** to try it yourself.
+'''
+example = '''
+print("Hello, World!")
+print("I'm learning Python!")
+'''
+example_note = "Run this, then change the text inside the quotes to anything you like and run it again."
+
+[lessons.quiz]
+question = "What does this program print?"
+code = '''
+print("Good")
+print("morning")
+'''
+choices = ["Good\nmorning", "Good morning", "\"Good\"\n\"morning\"", "morning\nGood"]
+answer = 0
+explain = "Each print() starts a new line, and the quote marks aren't printed. They only mark where the text starts and ends."
+
+[lessons.exercise]
+prompt = '''
+Write a program that prints exactly these two lines:
+
+```
+Hello, PyQuest!
+I am learning Python.
+```
+
+Capital letters, spaces and punctuation all count!
+'''
+starter = '''
+# Write your two print lines below
+
+'''
+solution = '''
+print("Hello, PyQuest!")
+print("I am learning Python.")
+'''
+hints = ["You need two separate print(...) lines.", "Copy the text carefully: there's a comma after Hello and a full stop at the end of the second line."]
+expected_output = '''
+Hello, PyQuest!
+I am learning Python.
+'''
+
+[[lessons]]
+id = "u1_print_more"
+title = "Printing Like a Pro"
+body = '''
+# More ways to print
+
+`print` can take **several things at once**, separated by commas. It puts a space between them:
+
+```python
+print("I am", 25, "years old")
+```
+
+prints `I am 25 years old`.
+
+Notice that `25` has **no quotes**. It's a **number**, not text. Python knows how to print both.
+
+## Doing maths in print
+
+Python can calculate before printing:
+
+```python
+print(2 + 3)
+print("2 + 3")
+```
+
+The first line prints `5` (Python did the maths). The second prints `2 + 3`, because it's in quotes, so it's just text.
+
+## Blank lines
+
+An empty `print()` prints a blank line, which is handy for spacing things out.
+
+> 💡 Quotes mean "treat this exactly as text". No quotes means "work this out".
+'''
+example = '''
+print("Apples:", 3)
+print("Pears:", 5)
+print()
+print("Total fruit:", 3 + 5)
+'''
+
+[lessons.quiz]
+question = "What is the output?"
+code = '''
+print("10 + 5")
+print(10 + 5)
+'''
+choices = ["10 + 5\n15", "15\n15", "10 + 5\n10 + 5", "15\n10 + 5"]
+answer = 0
+explain = "In quotes, \"10 + 5\" is just text and is printed as-is. Without quotes, Python works out 10 + 5 = 15."
+
+[lessons.exercise]
+prompt = '''
+A café sells coffee for 3 and cake for 4.
+
+Print these three lines. **Let Python do the maths** for the total (don't type 7 yourself!):
+
+```
+Coffee: 3
+Cake: 4
+Total: 7
+```
+'''
+starter = '''
+print("Coffee:", 3)
+
+'''
+solution = '''
+print("Coffee:", 3)
+print("Cake:", 4)
+print("Total:", 3 + 4)
+'''
+hints = ["Use commas inside print to put text and a number together: print(\"Cake:\", 4)", "For the total, write the sum without quotes: 3 + 4"]
+expected_output = '''
+Coffee: 3
+Cake: 4
+Total: 7
+'''
+must_use = [{ text = '3\s*\+\s*4', why = "Python calculates the total (3 + 4)", regex = true }]
+
+[[lessons]]
+id = "u1_comments"
+title = "Comments: Notes for Humans"
+body = '''
+# Comments
+
+Anything after a `#` on a line is a **comment**. Python ignores it completely. Comments are notes for people reading the code (including future you!).
+
+```python
+# This program greets the user
+print("Hi there!")  # this part is ignored too
+```
+
+## Why comments matter
+
+When you vibe-code with AI, you'll see lots of comments explaining what each part does. Good comments explain **why**, not just what.
+
+## Commenting code out
+
+A neat trick: put `#` in front of a line to temporarily switch it off without deleting it.
+
+```python
+print("This runs")
+# print("This doesn't")
+```
+
+> 💡 In the editor, press **Ctrl+/** to comment or uncomment the current line.
+
+## Order matters
+
+Python runs lines **top to bottom**. If you swap two print lines, the output swaps too.
+'''
+example = '''
+# A tiny program with comments
+print("Step 1: wake up")
+# print("Step 2: check phone for 2 hours")
+print("Step 2: make coffee")
+print("Step 3: learn Python")  # the important bit
+'''
+example_note = "Try removing the # in front of the second print (or press Ctrl+/ on that line) and run again."
+
+[lessons.quiz]
+question = "How many lines does this print?"
+code = '''
+# print("one")
+print("two")
+print("three")  # print("four")
+'''
+choices = ["2", "3", "4", "1"]
+answer = 0
+explain = "The first line is entirely a comment, and the comment at the end of line 3 is ignored. Only \"two\" and \"three\" are printed."
+
+[lessons.exercise]
+prompt = '''
+This program prints the steps of a recipe, but they're in the wrong order and there's a step that shouldn't be there.
+
+1. Rearrange the lines so it prints **Boil water**, then **Add pasta**, then **Eat**.
+2. Don't delete the line `print("Burn it")`. **Comment it out** instead.
+3. Add a comment at the top describing the program.
+'''
+starter = '''
+print("Eat")
+print("Add pasta")
+print("Burn it")
+print("Boil water")
+'''
+solution = '''
+# Prints the steps for making pasta
+print("Boil water")
+print("Add pasta")
+# print("Burn it")
+print("Eat")
+'''
+hints = ["Lines run top to bottom, so put the print lines in the order you want them to appear.", "Put a # at the very start of the Burn it line to turn it into a comment."]
+expected_output = '''
+Boil water
+Add pasta
+Eat
+'''
+[[lessons.exercise.tests]]
+code = 'assert "Burn it" in open("main.py").read(), "Keep the Burn it line, just comment it out"'
+label = "The \"Burn it\" line is still there (commented out)"
+[[lessons.exercise.tests]]
+code = 'assert open("main.py").read().lstrip().startswith("#"), "Start the program with a # comment"'
+label = "There's a comment at the top"
+
+[[lessons]]
+id = "u1_errors"
+title = "Errors Are Your Friends"
+body = '''
+# Reading error messages
+
+Every programmer sees errors **all the time**. An error isn't a failure. It's Python telling you exactly what confused it.
+
+Here's a program with a mistake:
+
+```python
+print("Hello)
+```
+
+Python says something like:
+
+```
+  File "main.py", line 1
+    print("Hello)
+          ^
+SyntaxError: unterminated string literal
+```
+
+## How to read it
+
+1. **Look at the last line first.** It names the type of error and what went wrong.
+2. **Find the line number.** `line 1` tells you where to look.
+3. **Look at the `^` marker.** It points near the problem.
+
+Here, the string `"Hello` never gets its closing quote.
+
+## Common beginner errors
+
+- **SyntaxError**: the code isn't written in valid Python (a missing quote, bracket or colon).
+- **NameError**: you used a name Python doesn't know, often a typo like `pritn`.
+- **IndentationError**: spaces at the start of a line are wrong.
+
+> 💡 In PyQuest, when you hit an error, look under the output. You'll get a plain-English explanation and a button that jumps to the line.
+'''
+example = '''
+print("This line is fine")
+pritn("This line has a typo")
+'''
+example_note = "Run this to see a NameError and its explanation. Then fix the typo and run it again."
+
+[lessons.quiz]
+question = "Python shows this error. What's the problem?"
+code = '''
+Traceback (most recent call last):
+  File "main.py", line 3, in <module>
+    Print("hi")
+NameError: name 'Print' is not defined
+'''
+choices = ["Line 3 uses a capital P. Python is case-sensitive, so it should be print", "The string \"hi\" needs single quotes", "There's a problem on line 1", "Python can't print the word hi"]
+answer = 0
+explain = "Python is case-sensitive: print and Print are different names. Only the lowercase print exists."
+
+[lessons.exercise]
+prompt = '''
+This program has **three** bugs. Run it, read each error, and fix them one at a time until it prints:
+
+```
+Bugs are normal.
+Read the error.
+Fix it and try again!
+```
+'''
+starter = '''
+print("Bugs are normal.)
+Print("Read the error.")
+print("Fix it and try again!"
+'''
+solution = '''
+print("Bugs are normal.")
+print("Read the error.")
+print("Fix it and try again!")
+'''
+hints = ["Python stops at the first error it finds. Fix that one, run again, then look at the next.", "One string is missing a closing quote, one print has a capital letter, and one line is missing a closing bracket."]
+expected_output = '''
+Bugs are normal.
+Read the error.
+Fix it and try again!
+'''

@@ -1,0 +1,365 @@
+id = "variables"
+number = 2
+title = "Variables & Types"
+icon = "📦"
+description = "Store values in named boxes called variables, and meet Python's basic types: whole numbers, decimals, text and True/False."
+
+[[lessons]]
+id = "u2_variables"
+title = "Variables: Named Boxes"
+body = '''
+# Variables
+
+A **variable** is a name that points at a value. Think of it as a labelled box you can put something in and look at later.
+
+```python
+age = 30
+name = "Sam"
+print(name, "is", age)
+```
+
+The `=` sign means **"store the value on the right in the name on the left"**. It does *not* mean "equals" like in maths.
+
+## Changing a variable
+
+You can put a new value in the box at any time. The old one is replaced:
+
+```python
+score = 10
+score = 15
+print(score)   # 15
+```
+
+## Using a variable to update itself
+
+```python
+lives = 3
+lives = lives - 1
+print(lives)   # 2
+```
+
+Python works out the right side first (`3 - 1`), *then* stores the result back in `lives`.
+
+> 💡 No quotes around variable names! `print(name)` prints what's *in* the box. `print("name")` prints the word *name*.
+'''
+example = '''
+city = "Lisbon"
+temperature = 24
+print("It is", temperature, "degrees in", city)
+
+temperature = temperature + 3
+print("Now it is", temperature)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+x = 5
+y = x
+x = 10
+print(y)
+'''
+choices = ["5", "10", "x", "15"]
+answer = 0
+explain = "y = x makes y point at the value 5. Later, x = 10 points x at a new value, and y still points at 5."
+
+[lessons.exercise]
+prompt = '''
+Create these variables:
+
+- `pet_name` with the value `"Biscuit"`
+- `pet_age` with the value `4`
+
+Then use them in a print so the program shows:
+
+```
+Biscuit is 4 years old
+```
+'''
+starter = '''
+pet_name =
+pet_age =
+
+'''
+solution = '''
+pet_name = "Biscuit"
+pet_age = 4
+print(pet_name, "is", pet_age, "years old")
+'''
+hints = ["Text values need quotes: pet_name = \"Biscuit\"", "print(pet_name, \"is\", pet_age, \"years old\")"]
+expected_output = "Biscuit is 4 years old"
+[[lessons.exercise.tests]]
+code = 'assert pet_name == "Biscuit", "pet_name should be \"Biscuit\""'
+label = "pet_name holds \"Biscuit\""
+[[lessons.exercise.tests]]
+code = 'assert pet_age == 4, "pet_age should be the number 4"'
+label = "pet_age holds the number 4"
+
+[[lessons]]
+id = "u2_types"
+title = "Types of Values"
+body = '''
+# The four basic types
+
+Every value in Python has a **type**. The type decides what you can do with it.
+
+- `int` is a whole number: `7`, `-3`, `2024`
+- `float` is a number with a decimal point: `3.14`, `0.5`, `-2.0`
+- `str` (string) is text in quotes: `"hello"`, `'42'`
+- `bool` (boolean) is either `True` or `False`
+
+You can ask Python for a value's type with `type()`:
+
+```python
+print(type(42))        # <class 'int'>
+print(type(4.2))       # <class 'float'>
+print(type("42"))      # <class 'str'>
+print(type(True))      # <class 'bool'>
+```
+
+## Why types matter
+
+`"42"` and `42` look similar, but they're very different:
+
+```python
+print(42 + 1)      # 43
+print("42" + "1")  # 421, joining text, not adding!
+```
+
+> 💡 Many beginner bugs come from having text when you expected a number. When in doubt, `print(type(x))`.
+'''
+example = '''
+height = 1.75
+year = 2025
+city = "Tokyo"
+is_raining = False
+
+print(height, type(height))
+print(year, type(year))
+print(city, type(city))
+print(is_raining, type(is_raining))
+'''
+
+[lessons.quiz]
+question = "What is the output?"
+code = '''
+print("5" + "5")
+'''
+choices = ["55", "10", "Error: TypeError", "5 5"]
+answer = 0
+explain = "Both values are strings (in quotes), so + joins them into \"55\"."
+
+[lessons.exercise]
+prompt = '''
+Create four variables, one of each type:
+
+- `count`: an **int**
+- `price`: a **float**
+- `word`: a **str**
+- `done`: a **bool**
+
+Any values you like. Then print each one.
+'''
+starter = '''
+count = "3"
+price =
+word =
+done =
+'''
+solution = '''
+count = 3
+price = 2.5
+word = "banana"
+done = True
+print(count)
+print(price)
+print(word)
+print(done)
+'''
+hints = ["count = \"3\" is a string because of the quotes. Remove them to make it an int.", "Booleans are written True or False with a capital letter and no quotes."]
+[[lessons.exercise.tests]]
+code = 'assert type(count) is int, f"count is a {type(count).__name__}, not an int"'
+label = "count is an int"
+[[lessons.exercise.tests]]
+code = 'assert type(price) is float, f"price is a {type(price).__name__}, not a float"'
+label = "price is a float"
+[[lessons.exercise.tests]]
+code = 'assert type(word) is str, "word should be a string"'
+label = "word is a str"
+[[lessons.exercise.tests]]
+code = 'assert type(done) is bool, "done should be True or False"'
+label = "done is a bool"
+[[lessons.exercise.tests]]
+code = 'assert len(__output__.strip().splitlines()) >= 4, "Print all four variables"'
+label = "All four are printed"
+
+[[lessons]]
+id = "u2_naming"
+title = "Naming Things Well"
+body = '''
+# Rules for variable names
+
+Python is strict about names:
+
+- Letters, digits and underscores only: `total_2` ✅
+- Can't start with a digit: `2nd_place` ❌
+- No spaces: `my score` ❌ (use `my_score`)
+- Case matters: `Score` and `score` are **different** variables
+- Can't be a Python keyword like `if`, `for`, `class`, `True`
+
+## Style: snake_case
+
+Python programmers write variable names in lowercase with underscores, called **snake_case**:
+
+```python
+first_name = "Ada"
+total_price = 19.99
+is_logged_in = True
+```
+
+## Good names explain themselves
+
+```python
+# Hard to read
+x = 60
+y = x * 24
+
+# Easy to read
+minutes_per_hour = 60
+minutes_per_day = minutes_per_hour * 24
+```
+
+> 💡 When you read AI-generated code, good names are what make it understandable. Copy that habit!
+'''
+example = '''
+seconds_per_minute = 60
+minutes_per_hour = 60
+hours_per_day = 24
+
+seconds_per_day = seconds_per_minute * minutes_per_hour * hours_per_day
+print("Seconds in a day:", seconds_per_day)
+'''
+
+[lessons.quiz]
+question = "Which of these is a valid Python variable name?"
+choices = ["player_2_score", "2nd_player", "player score", "class"]
+answer = 0
+explain = "Names can't start with a digit, can't contain spaces, and can't be keywords like class."
+
+[lessons.exercise]
+prompt = '''
+This code has badly named variables and **one name that's actually illegal** (so it doesn't run).
+
+Rename things so that:
+
+- the width variable is called `room_width`
+- the length variable is called `room_length`
+- the area variable is called `room_area`
+
+It should print `Area: 12`.
+'''
+starter = '''
+w = 3
+2l = 4
+a = w * 2l
+print("Area:", a)
+'''
+solution = '''
+room_width = 3
+room_length = 4
+room_area = room_width * room_length
+print("Area:", room_area)
+'''
+hints = ["2l starts with a digit, which isn't allowed.", "Remember to rename every place a variable is used, not just where it's created."]
+expected_output = "Area: 12"
+[[lessons.exercise.tests]]
+code = 'assert room_width == 3 and room_length == 4'
+label = "room_width and room_length exist"
+[[lessons.exercise.tests]]
+code = 'assert room_area == 12'
+label = "room_area is 12"
+
+[[lessons]]
+id = "u2_bools_none"
+title = "True, False and None"
+body = '''
+# Booleans
+
+A **boolean** is either `True` or `False`. You'll use them constantly to make decisions (Unit 6).
+
+Comparisons produce booleans:
+
+```python
+print(5 > 3)     # True
+print(5 == 3)    # False, and note the DOUBLE equals for comparing
+print(5 != 3)    # True ("not equal")
+```
+
+> 💡 `=` stores a value. `==` asks "are these equal?". Mixing them up is one of the most common bugs.
+
+# None
+
+`None` is Python's way of saying **"no value"**. It's not zero and not empty text. It's *nothing*.
+
+```python
+middle_name = None
+print(middle_name)   # None
+```
+
+You'll see `None` a lot in AI-written code as a placeholder, like "we don't know this yet".
+
+To check for it, programmers write `is`:
+
+```python
+print(middle_name is None)   # True
+```
+'''
+example = '''
+age = 20
+print("Is an adult:", age >= 18)
+print("Is exactly 20:", age == 20)
+print("Is not 21:", age != 21)
+
+nickname = None
+print("Nickname:", nickname)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+a = 4
+b = 2 + 2
+print(a == b)
+'''
+choices = ["True", "False", "4", "Error: SyntaxError"]
+answer = 0
+explain = "b is 4, so a == b asks \"is 4 equal to 4?\", which is True."
+
+[lessons.exercise]
+prompt = '''
+You're building a ticket checker.
+
+1. Create a variable `age` set to `15`.
+2. Create `can_ride` that is `True` if `age` is **12 or more**, using a comparison (don't just type True).
+3. Create `discount` set to `None` (we don't know it yet).
+4. Print `can_ride`.
+'''
+starter = '''
+age = 15
+
+'''
+solution = '''
+age = 15
+can_ride = age >= 12
+discount = None
+print(can_ride)
+'''
+hints = [">= means \"greater than or equal to\".", "can_ride = age >= 12"]
+expected_output = "True"
+must_use = [{ text = '>=\s*12|12\s*<=', why = "can_ride uses a comparison", regex = true }]
+[[lessons.exercise.tests]]
+code = 'assert can_ride is True'
+label = "can_ride is True"
+[[lessons.exercise.tests]]
+code = 'assert discount is None, "discount should be None"'
+label = "discount is None"

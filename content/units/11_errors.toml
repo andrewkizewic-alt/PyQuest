@@ -1,0 +1,324 @@
+id = "errors"
+number = 11
+title = "Errors & Debugging"
+icon = "🐞"
+description = "Read tracebacks like a detective, handle errors gracefully with try / except, and find bugs systematically."
+
+[[lessons]]
+id = "u11_tracebacks"
+title = "Reading Tracebacks"
+body = '''
+# A traceback is a map
+
+When an error happens inside functions, Python shows the whole path it took:
+
+```
+Traceback (most recent call last):
+  File "main.py", line 7, in <module>
+    print(average([]))
+  File "main.py", line 2, in average
+    return sum(nums) / len(nums)
+ZeroDivisionError: division by zero
+```
+
+Read it **bottom-up**:
+
+1. **Last line**: *what* went wrong: `ZeroDivisionError: division by zero`
+2. **Just above**: *where*: line 2, inside `average`
+3. **Further up**: *how we got there*: line 7 called `average([])`
+
+So the real question is: why was `average` called with an empty list?
+
+## Common error types
+
+- `NameError`: unknown name (typo?)
+- `TypeError`: wrong type, like `"5" + 3`
+- `ValueError`: right type, bad value, like `int("abc")`
+- `IndexError`: list position doesn't exist
+- `KeyError`: dictionary key doesn't exist
+- `AttributeError`: that type doesn't have that method, like `"hi".append("!")`
+- `ZeroDivisionError`: dividing by zero
+
+> 💡 When asking an AI for help with an error, paste the **whole** traceback, not just the last line. The path matters.
+'''
+example = '''
+def get_initial(name):
+    return name[0]
+
+def initials(full_name):
+    parts = full_name.split(" ")
+    return get_initial(parts[0]) + get_initial(parts[1])
+
+print(initials("Ada Lovelace"))
+print(initials("Plato"))
+'''
+example_note = "This one deliberately crashes with an IndexError. Read the traceback bottom-up and work out why \"Plato\" breaks it."
+
+[lessons.quiz]
+question = "Which line should you look at FIRST in a traceback?"
+choices = ["The last line, which says the error type and message", "The first line, Traceback (most recent call last)", "The line with <module>", "Whichever line is longest"]
+answer = 0
+explain = "The last line tells you what went wrong. Then work upwards to find where and why."
+
+[lessons.exercise]
+prompt = '''
+This program crashes. Use the traceback to find the bug and fix it so it prints:
+
+```
+Total: 60
+Average: 20.0
+```
+
+Don't change the `prices` list. The bug is in a function.
+'''
+starter = '''
+def total(prices):
+    result = 0
+    for p in prices:
+        result += p
+    return result
+
+def average(prices):
+    return total(prices) / len(price)
+
+prices = [10, 20, 30]
+print("Total:", total(prices))
+print("Average:", average(prices))
+'''
+solution = '''
+def total(prices):
+    result = 0
+    for p in prices:
+        result += p
+    return result
+
+def average(prices):
+    return total(prices) / len(prices)
+
+prices = [10, 20, 30]
+print("Total:", total(prices))
+print("Average:", average(prices))
+'''
+hints = ["The error is a NameError. Which name doesn't exist?", "Look at len(price) inside average."]
+expected_output = '''
+Total: 60
+Average: 20.0
+'''
+
+[[lessons]]
+id = "u11_try"
+title = "try & except"
+body = '''
+# Handling errors
+
+Some errors aren't bugs. They're things that **might** go wrong, like a user typing "ten" instead of "10". Handle them with `try` / `except`:
+
+```python
+try:
+    age = int(input("Age? "))
+    print(f"Next year: {age + 1}")
+except ValueError:
+    print("That's not a number!")
+```
+
+Python *tries* the indented block. If a `ValueError` happens, it jumps to the `except` block instead of crashing.
+
+## Keep asking until it's valid
+
+```python
+while True:
+    try:
+        age = int(input("Age? "))
+        break
+    except ValueError:
+        print("Please type a whole number.")
+```
+
+## Catch specific errors
+
+```python
+except ValueError:        # ✅ only the error you expect
+except:                   # ❌ catches EVERYTHING, even typos in your code
+```
+
+A bare `except:` hides real bugs. AI-generated code sometimes does this. Now you'll spot it!
+
+## else and finally
+
+```python
+try:
+    n = int(text)
+except ValueError:
+    print("bad")
+else:
+    print("worked!")      # only if no error
+finally:
+    print("always runs")  # cleanup
+```
+'''
+example = '''
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print("Can't divide by zero, returning 0")
+        return 0
+
+print(safe_divide(10, 2))
+print(safe_divide(5, 0))
+
+while True:
+    try:
+        n = int(input("Type a whole number: "))
+        break
+    except ValueError:
+        print("Not a whole number, try again!")
+print("Thanks, you typed", n)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+try:
+    x = int("12")
+    y = int("abc")
+    print("both worked")
+except ValueError:
+    print("oops")
+print("end")
+'''
+choices = ["oops\nend", "both worked\nend", "oops", "both worked\noops\nend"]
+answer = 0
+explain = "int(\"12\") works, but int(\"abc\") raises ValueError, so Python jumps straight to except. Then \"end\" always prints."
+
+[lessons.exercise]
+prompt = '''
+Keep asking `Quantity? ` until the user types a valid **whole number**. For each invalid entry print `Invalid, try again`. Then print the quantity doubled.
+
+```
+Quantity? lots
+Invalid, try again
+Quantity? 4.5
+Invalid, try again
+Quantity? 6
+Double: 12
+```
+'''
+starter = '''
+qty = int(input("Quantity? "))
+print("Double:", qty * 2)
+'''
+solution = '''
+while True:
+    try:
+        qty = int(input("Quantity? "))
+        break
+    except ValueError:
+        print("Invalid, try again")
+print("Double:", qty * 2)
+'''
+hints = ["Put the input inside while True: and try:", "break after a successful int(...), and print the message in except ValueError:"]
+inputs = ["lots", "4.5", "6"]
+expected_output = '''
+Quantity? lots
+Invalid, try again
+Quantity? 4.5
+Invalid, try again
+Quantity? 6
+Double: 12
+'''
+[[lessons.exercise.tests]]
+code = '''
+import re
+src = open("main.py").read()
+assert re.search(r"except\s+ValueError", src), "Catch ValueError specifically, not a bare except"
+'''
+label = "Catches ValueError specifically"
+
+[[lessons]]
+id = "u11_debugging"
+title = "Debugging Like a Pro"
+body = '''
+# When there's no error, but it's wrong
+
+The hardest bugs don't crash. The program just gives the wrong answer. Here's a method:
+
+## 1. Reproduce it
+Find a small input that shows the problem every time.
+
+## 2. Print your way in
+Add `print()` calls to see what values *actually* are:
+
+```python
+print(f"DEBUG: total={total!r}, count={count!r}")
+```
+
+The `!r` shows the value's *representation*, so you can tell `"5"` (a string) from `5` (an int).
+
+## 3. Question your assumptions
+"This loop runs 10 times", "this is a number". Check each one with a print.
+
+## 4. Change one thing at a time
+Then re-run. If you change five things at once, you won't know which fixed it.
+
+## 5. Rubber duck it 🦆
+Explain the code line by line, out loud, to a rubber duck (or a friend, or an AI). You'll often spot the bug mid-sentence.
+
+> 💡 Off-by-one errors (`range(1, 10)` vs `range(1, 11)`) and wrong types (`"5"` vs `5`) cause a huge share of real bugs.
+'''
+example = '''
+# Should add up 1 to 5 (= 15), but gives the wrong answer.
+total = 0
+for i in range(1, 5):
+    print(f"DEBUG: i={i}, total before={total}")
+    total += i
+print("Total:", total)
+'''
+example_note = "The DEBUG prints reveal the bug: i never reaches 5. Fix the range so the total is 15."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+a = "5"
+b = 5
+print(repr(a), repr(b), a == b)
+'''
+choices = ["'5' 5 False", "5 5 True", "'5' '5' True", "5 5 False"]
+answer = 0
+explain = "repr shows strings with quotes, which reveals that a is text and b is a number. They're not equal."
+
+[lessons.exercise]
+prompt = '''
+`count_passes` should count how many scores are **50 or more**. It gives the wrong answer. There are **two** bugs.
+
+Use debug prints to find them, fix them, then remove your debug prints. The program should print:
+
+```
+3
+```
+'''
+starter = '''
+def count_passes(scores):
+    passes = 0
+    for i in range(1, len(scores)):
+        if scores[i] > 50:
+            passes += 1
+    return passes
+
+print(count_passes([50, 80, 30, 65]))
+'''
+solution = '''
+def count_passes(scores):
+    passes = 0
+    for i in range(len(scores)):
+        if scores[i] >= 50:
+            passes += 1
+    return passes
+
+print(count_passes([50, 80, 30, 65]))
+'''
+hints = ["Print i inside the loop. Does it ever check the first score?", "\"50 or more\" means >= 50, not > 50."]
+expected_output = "3"
+[[lessons.exercise.tests]]
+code = 'assert count_passes([50]) == 1 and count_passes([49, 100]) == 1 and count_passes([]) == 0'
+label = "Works for other lists too"

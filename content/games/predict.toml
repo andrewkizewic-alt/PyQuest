@@ -1,0 +1,1009 @@
+# Predict the Output. "output" is verified by tests/test_content.py.
+# Use "Error: SomeError" as the output when the snippet crashes.
+
+[[items]]
+unit = 1
+code = '''
+print("A")
+print("B")
+'''
+output = "A\nB"
+wrong = ["AB", "A B", "B\nA"]
+explain = "Each print starts on a new line."
+
+[[items]]
+unit = 1
+code = '''
+print("3 + 4")
+'''
+output = "3 + 4"
+wrong = ["7", "\"3 + 4\"", "34"]
+explain = "It's in quotes, so it's text, not maths."
+
+[[items]]
+unit = 1
+code = '''
+print("Hi", "there", 5)
+'''
+output = "Hi there 5"
+wrong = ["Hithere5", "Hi, there, 5", "\"Hi\" \"there\" 5"]
+explain = "Commas in print put a space between each item."
+
+[[items]]
+unit = 1
+code = '''
+# print("one")
+print("two")  # print("three")
+'''
+output = "two"
+wrong = ["one\ntwo", "two\nthree", "one\ntwo\nthree"]
+explain = "Everything after # is ignored."
+
+[[items]]
+unit = 1
+code = '''
+print(10 - 4)
+print("10 - 4")
+'''
+output = "6\n10 - 4"
+wrong = ["6\n6", "10 - 4\n6", "10 - 4\n10 - 4"]
+explain = "Without quotes Python calculates. With quotes it's text."
+
+[[items]]
+unit = 2
+code = '''
+x = 5
+x = x + 2
+print(x)
+'''
+output = "7"
+wrong = ["5", "x + 2", "52"]
+explain = "The right side (5 + 2) is worked out, then stored back in x."
+
+[[items]]
+unit = 2
+code = '''
+a = 1
+b = a
+a = 2
+print(b)
+'''
+output = "1"
+wrong = ["2", "a", "3"]
+explain = "b got the value 1 when b = a ran. Changing a later doesn't affect b."
+
+[[items]]
+unit = 2
+code = '''
+print(type(3.0))
+'''
+output = "<class 'float'>"
+wrong = ["<class 'int'>", "<class 'str'>", "3.0"]
+explain = "Any number with a decimal point is a float, even 3.0."
+
+[[items]]
+unit = 2
+code = '''
+print("7" + "3")
+'''
+output = "73"
+wrong = ["10", "7 3", "Error: TypeError"]
+explain = "Two strings joined with + are glued together."
+
+[[items]]
+unit = 2
+code = '''
+name = "Sam"
+print("name")
+'''
+output = "name"
+wrong = ["Sam", "\"Sam\"", "Error: NameError"]
+explain = "The quotes make it the literal text name, not the variable."
+
+[[items]]
+unit = 2
+code = '''
+print(4 == 4.0)
+'''
+output = "True"
+wrong = ["False", "Error: TypeError", "4"]
+explain = "Python compares the values, and 4 and 4.0 are equal numbers."
+
+[[items]]
+unit = 3
+code = '''
+print(7 / 2)
+'''
+output = "3.5"
+wrong = ["3", "4", "3.0"]
+explain = "/ always gives a float with the exact result."
+
+[[items]]
+unit = 3
+code = '''
+print(7 // 2, 7 % 2)
+'''
+output = "3 1"
+wrong = ["3.5 1", "3 0.5", "4 1"]
+explain = "// is whole-number division (3), % is the remainder (1)."
+
+[[items]]
+unit = 3
+code = '''
+print(2 + 3 * 4)
+'''
+output = "14"
+wrong = ["20", "24", "9"]
+explain = "Multiplication happens before addition."
+
+[[items]]
+unit = 3
+code = '''
+print(2 ** 4)
+'''
+output = "16"
+wrong = ["8", "6", "24"]
+explain = "** is power: 2 × 2 × 2 × 2 = 16."
+
+[[items]]
+unit = 3
+code = '''
+x = 10
+x -= 3
+x *= 2
+print(x)
+'''
+output = "14"
+wrong = ["17", "4", "20"]
+explain = "10 - 3 = 7, then 7 × 2 = 14."
+
+[[items]]
+unit = 3
+code = '''
+print(10 / 5)
+'''
+output = "2.0"
+wrong = ["2", "2.5", "0.5"]
+explain = "/ always gives a float, even when it divides evenly."
+
+[[items]]
+unit = 4
+code = '''
+s = "Python"
+print(s[0] + s[-1])
+'''
+output = "Pn"
+wrong = ["Py", "on", "P n"]
+explain = "s[0] is the first letter, s[-1] is the last."
+
+[[items]]
+unit = 4
+code = '''
+print("ab" * 3)
+'''
+output = "ababab"
+wrong = ["ab3", "ab ab ab", "Error: TypeError"]
+explain = "* repeats a string."
+
+[[items]]
+unit = 4
+code = '''
+print(len("hi there"))
+'''
+output = "8"
+wrong = ["7", "2", "6"]
+explain = "The space counts as a character: h-i-space-t-h-e-r-e."
+
+[[items]]
+unit = 4
+code = '''
+word = "hello"
+print(word[1:3])
+'''
+output = "el"
+wrong = ["ell", "he", "hel"]
+explain = "From index 1 up to but not including 3."
+
+[[items]]
+unit = 4
+code = '''
+x = 5
+print(f"{x} + {x} = {x + x}")
+'''
+output = "5 + 5 = 10"
+wrong = ["{x} + {x} = {x + x}", "5 + 5 = 55", "x + x = 10"]
+explain = "Everything inside { } in an f-string is evaluated."
+
+[[items]]
+unit = 4
+code = '''
+s = "cat"
+s.upper()
+print(s)
+'''
+output = "cat"
+wrong = ["CAT", "Cat", "None"]
+explain = "Strings never change. upper() returns a new string that wasn't saved."
+
+[[items]]
+unit = 4
+code = '''
+print("Age: " + 30)
+'''
+output = "Error: TypeError"
+wrong = ["Age: 30", "Age:30", "Error: NameError"]
+explain = "You can't + a string and an int. Use str(30) or an f-string."
+
+[[items]]
+unit = 4
+code = '''
+print("banana".count("a"), "banana".find("n"))
+'''
+output = "3 2"
+wrong = ["3 3", "2 2", "3 1"]
+explain = "There are 3 a's, and the first n is at index 2."
+
+[[items]]
+unit = 5
+code = '''
+print(int("12") + int("3"))
+'''
+output = "15"
+wrong = ["123", "12 3", "Error: ValueError"]
+explain = "int() converts the text to numbers, so they're added."
+
+[[items]]
+unit = 5
+code = '''
+print(int("4.5"))
+'''
+output = "Error: ValueError"
+wrong = ["4", "4.5", "5"]
+explain = "int() can't convert text with a decimal point. Use float() first."
+
+[[items]]
+unit = 5
+code = '''
+print(float("3") * 2)
+'''
+output = "6.0"
+wrong = ["6", "33", "3.03.0"]
+explain = "float(\"3\") is 3.0, and 3.0 * 2 is 6.0."
+
+[[items]]
+unit = 6
+code = '''
+x = 7
+if x > 5:
+    print("big")
+else:
+    print("small")
+print("done")
+'''
+output = "big\ndone"
+wrong = ["big", "small\ndone", "done"]
+explain = "7 > 5, so the if branch runs, then done always prints."
+
+[[items]]
+unit = 6
+code = '''
+n = 0
+if n:
+    print("yes")
+else:
+    print("no")
+'''
+output = "no"
+wrong = ["yes", "0", "Error: TypeError"]
+explain = "0 is falsy."
+
+[[items]]
+unit = 6
+code = '''
+score = 85
+if score > 50:
+    print("pass")
+elif score > 80:
+    print("great")
+'''
+output = "pass"
+wrong = ["great", "pass\ngreat", "great\npass"]
+explain = "Only the first true branch of an if/elif chain runs."
+
+[[items]]
+unit = 6
+code = '''
+print(True and False or True)
+'''
+output = "True"
+wrong = ["False", "None", "Error: SyntaxError"]
+explain = "and goes first: True and False is False. Then False or True is True."
+
+[[items]]
+unit = 6
+code = '''
+age = 15
+print(13 <= age <= 19)
+'''
+output = "True"
+wrong = ["False", "15", "Error: SyntaxError"]
+explain = "Python allows chained comparisons. 15 is between 13 and 19."
+
+[[items]]
+unit = 7
+code = '''
+for i in range(3):
+    print(i)
+'''
+output = "0\n1\n2"
+wrong = ["1\n2\n3", "0\n1\n2\n3", "3"]
+explain = "range(3) is 0, 1, 2 and stops before 3."
+
+[[items]]
+unit = 7
+code = '''
+total = 0
+for n in range(1, 5):
+    total += n
+print(total)
+'''
+output = "10"
+wrong = ["15", "4", "6"]
+explain = "1 + 2 + 3 + 4 = 10. The 5 isn't included."
+
+[[items]]
+unit = 7
+code = '''
+n = 10
+while n > 3:
+    n -= 4
+print(n)
+'''
+output = "2"
+wrong = ["6", "3", "-2"]
+explain = "10 → 6 → 2. Now 2 > 3 is False, so the loop stops."
+
+[[items]]
+unit = 7
+code = '''
+for ch in "abc":
+    print(ch * 2, end=" ")
+'''
+output = "aa bb cc"
+wrong = ["aa\nbb\ncc", "abcabc", "a2 b2 c2"]
+explain = "end=\" \" puts a space after each print instead of a new line."
+
+[[items]]
+unit = 7
+code = '''
+for i in range(5):
+    if i == 3:
+        break
+    print(i)
+'''
+output = "0\n1\n2"
+wrong = ["0\n1\n2\n3", "3", "0\n1\n2\n4"]
+explain = "break stops the loop before 3 is printed."
+
+[[items]]
+unit = 7
+code = '''
+for i in range(5):
+    if i % 2 == 0:
+        continue
+    print(i)
+'''
+output = "1\n3"
+wrong = ["0\n2\n4", "1\n3\n5", "0\n1\n2\n3\n4"]
+explain = "continue skips the even numbers."
+
+[[items]]
+unit = 8
+code = '''
+nums = [3, 1, 2]
+nums.append(5)
+print(len(nums), nums[-1])
+'''
+output = "4 5"
+wrong = ["3 2", "4 2", "5 5"]
+explain = "append adds 5 to the end, so there are 4 items and the last is 5."
+
+[[items]]
+unit = 8
+code = '''
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+'''
+output = "[1, 2, 3, 4]"
+wrong = ["[1, 2, 3]", "[4]", "Error: AttributeError"]
+explain = "b and a are the same list, so changes through b show up in a."
+
+[[items]]
+unit = 8
+code = '''
+x = [5, 2, 8]
+print(sorted(x), x)
+'''
+output = "[2, 5, 8] [5, 2, 8]"
+wrong = ["[2, 5, 8] [2, 5, 8]", "None [2, 5, 8]", "[8, 5, 2] [5, 2, 8]"]
+explain = "sorted() returns a new list and leaves the original alone."
+
+[[items]]
+unit = 8
+code = '''
+items = ["a", "b", "c", "d"]
+print(items[1:3])
+'''
+output = "['b', 'c']"
+wrong = ["['b', 'c', 'd']", "['a', 'b', 'c']", "['b']"]
+explain = "Slices go up to but not including the stop index."
+
+[[items]]
+unit = 8
+code = '''
+t = (1, 2)
+t[0] = 5
+print(t)
+'''
+output = "Error: TypeError"
+wrong = ["(5, 2)", "(1, 2)", "Error: IndexError"]
+explain = "Tuples can't be changed."
+
+[[items]]
+unit = 8
+code = '''
+print([1, 2] + [3], [0] * 3)
+'''
+output = "[1, 2, 3] [0, 0, 0]"
+wrong = ["[4, 2] [0]", "[1, 2, 3] [0]", "[[1, 2], 3] [0, 0, 0]"]
+explain = "+ joins lists and * repeats them, just like strings."
+
+[[items]]
+unit = 9
+code = '''
+d = {"a": 1, "b": 2}
+d["a"] = 10
+print(d["a"] + d["b"])
+'''
+output = "12"
+wrong = ["3", "11", "Error: KeyError"]
+explain = "d[\"a\"] was changed to 10, and 10 + 2 = 12."
+
+[[items]]
+unit = 9
+code = '''
+d = {"x": 1}
+print(d.get("y", 0))
+'''
+output = "0"
+wrong = ["None", "Error: KeyError", "1"]
+explain = "get returns the default when the key is missing."
+
+[[items]]
+unit = 9
+code = '''
+d = {"x": 1}
+print(d["y"])
+'''
+output = "Error: KeyError"
+wrong = ["None", "0", "Error: NameError"]
+explain = "Square brackets with a missing key raise KeyError. Use get() to avoid it."
+
+[[items]]
+unit = 9
+code = '''
+print(len({1, 2, 2, 3, 3, 3}))
+'''
+output = "3"
+wrong = ["6", "1", "4"]
+explain = "Sets drop duplicates, so it's {1, 2, 3}."
+
+[[items]]
+unit = 9
+code = '''
+scores = {"ana": 3, "ben": 5}
+for name, s in scores.items():
+    print(name, s * 2)
+'''
+output = "ana 6\nben 10"
+wrong = ["ana 3\nben 5", "6\n10", "ana ben\n6 10"]
+explain = ".items() gives each key and value pair."
+
+[[items]]
+unit = 10
+code = '''
+def f(x):
+    return x * 2
+
+print(f(3) + f(4))
+'''
+output = "14"
+wrong = ["10", "7", "None"]
+explain = "f(3) is 6 and f(4) is 8. 6 + 8 = 14."
+
+[[items]]
+unit = 10
+code = '''
+def f(x):
+    print(x * 2)
+
+y = f(3)
+print(y)
+'''
+output = "6\nNone"
+wrong = ["6\n6", "None", "6"]
+explain = "f prints 6 but returns nothing, so y is None."
+
+[[items]]
+unit = 10
+code = '''
+def greet(name, msg="Hi"):
+    return f"{msg} {name}"
+
+print(greet("Ana"), greet("Ben", "Yo"))
+'''
+output = "Hi Ana Yo Ben"
+wrong = ["Hi Ana Hi Ben", "Ana Hi Ben Yo", "Error: TypeError"]
+explain = "The default msg is used unless you pass one."
+
+[[items]]
+unit = 10
+code = '''
+x = 1
+def change():
+    x = 5
+change()
+print(x)
+'''
+output = "1"
+wrong = ["5", "None", "Error: UnboundLocalError"]
+explain = "x = 5 inside the function creates a separate local variable."
+
+[[items]]
+unit = 10
+code = '''
+def check(n):
+    if n > 0:
+        return "pos"
+    return "not pos"
+    print("never")
+
+print(check(2))
+'''
+output = "pos"
+wrong = ["pos\nnever", "not pos", "pos\nnot pos"]
+explain = "return ends the function immediately."
+
+[[items]]
+unit = 11
+code = '''
+try:
+    print(1 / 0)
+except ZeroDivisionError:
+    print("oops")
+'''
+output = "oops"
+wrong = ["Error: ZeroDivisionError", "0", "inf"]
+explain = "The error is caught, so the except block runs."
+
+[[items]]
+unit = 11
+code = '''
+try:
+    n = int("x")
+    print("ok")
+except ValueError:
+    print("bad")
+finally:
+    print("end")
+'''
+output = "bad\nend"
+wrong = ["ok\nend", "bad", "ok\nbad\nend"]
+explain = "int(\"x\") fails before \"ok\" can print, and finally always runs."
+
+[[items]]
+unit = 11
+code = '''
+nums = [1, 2, 3]
+print(nums[3])
+'''
+output = "Error: IndexError"
+wrong = ["3", "None", "Error: KeyError"]
+explain = "Positions are 0, 1, 2. There's no index 3."
+
+[[items]]
+unit = 12
+code = '''
+import math
+print(math.sqrt(49), math.floor(2.9))
+'''
+output = "7.0 2"
+wrong = ["7 3", "7.0 3", "7 2"]
+explain = "sqrt returns a float, and floor rounds down."
+
+[[items]]
+unit = 12
+code = '''
+import json
+data = json.loads('{"n": [1, 2]}')
+print(data["n"][1])
+'''
+output = "2"
+wrong = ["1", "[1, 2]", "Error: KeyError"]
+explain = "data[\"n\"] is the list [1, 2], and index 1 is 2."
+
+[[items]]
+unit = 13
+code = '''
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+d = Dog("Rex")
+print(d.name)
+'''
+output = "Rex"
+wrong = ["name", "Dog", "<__main__.Dog object>"]
+explain = "__init__ stored \"Rex\" in self.name."
+
+[[items]]
+unit = 13
+code = '''
+class Counter:
+    def __init__(self):
+        self.n = 0
+    def add(self):
+        self.n += 1
+
+a = Counter()
+b = Counter()
+a.add()
+a.add()
+b.add()
+print(a.n, b.n)
+'''
+output = "2 1"
+wrong = ["3 3", "1 1", "2 2"]
+explain = "Each object has its own n."
+
+[[items]]
+unit = 13
+code = '''
+class Animal:
+    def sound(self):
+        return "..."
+
+class Cat(Animal):
+    def sound(self):
+        return "meow"
+
+print(Cat().sound(), Animal().sound())
+'''
+output = "meow ..."
+wrong = ["meow meow", "... ...", "... meow"]
+explain = "Cat overrides sound(). Animal keeps its own."
+
+[[items]]
+unit = 14
+code = '''
+print([x * x for x in range(4)])
+'''
+output = "[0, 1, 4, 9]"
+wrong = ["[1, 4, 9, 16]", "[0, 1, 2, 3]", "[0, 2, 4, 6]"]
+explain = "Squares of 0, 1, 2, 3."
+
+[[items]]
+unit = 14
+code = '''
+print([w for w in ["hi", "hello", "yo"] if len(w) > 2])
+'''
+output = "['hello']"
+wrong = ["['hi', 'hello', 'yo']", "['hi', 'yo']", "[5]"]
+explain = "Only \"hello\" is longer than 2 letters."
+
+[[items]]
+unit = 14
+code = '''
+for i, c in enumerate("ab", start=1):
+    print(i, c)
+'''
+output = "1 a\n2 b"
+wrong = ["0 a\n1 b", "a 1\nb 2", "1 2\na b"]
+explain = "enumerate with start=1 counts from 1."
+
+[[items]]
+unit = 14
+code = '''
+first, *rest = [1, 2, 3]
+print(first, rest)
+'''
+output = "1 [2, 3]"
+wrong = ["1 2 3", "[1] [2, 3]", "1 (2, 3)"]
+explain = "The * collects everything else into a list."
+
+[[items]]
+unit = 14
+code = '''
+print(", ".join(["a", "b", "c"]))
+'''
+output = "a, b, c"
+wrong = ["['a', 'b', 'c']", "abc", "a,b,c"]
+explain = "join puts the separator between each item."
+
+[[items]]
+unit = 14
+code = '''
+print(any([0, "", None]), all([1, "x", True]))
+'''
+output = "False True"
+wrong = ["True False", "True True", "False False"]
+explain = "All items in the first list are falsy. All items in the second are truthy."
+
+[[items]]
+unit = 4
+code = '''
+print('It\'s "fine"')
+'''
+output = "It's \"fine\""
+wrong = ["It\\'s \"fine\"", "Its fine", "Error: SyntaxError"]
+explain = "The backslash means the apostrophe is just text. The double quotes are fine inside single quotes."
+
+[[items]]
+unit = 4
+code = '''
+print('I don't know')
+'''
+output = "Error: SyntaxError"
+wrong = ["I don't know", "I don", "I dont know"]
+explain = "The apostrophe ends the text after I don, and Python can't make sense of the rest."
+
+[[items]]
+unit = 4
+code = '''
+print("one\ntwo")
+'''
+output = "one\ntwo"
+wrong = ["one\\ntwo", "one two", "onentwo"]
+explain = "The escape code for a new line splits the text over two lines."
+
+[[items]]
+unit = 16
+code = '''
+LIMIT = "10"
+print(LIMIT + LIMIT)
+'''
+output = "1010"
+wrong = ["20", "Error: TypeError", "10 10"]
+explain = "The quotes make it text, so + joins the two pieces together."
+
+[[items]]
+unit = 16
+code = '''
+PRICE = 5
+# PRICE = 8
+print(PRICE * 2)
+'''
+output = "10"
+wrong = ["16", "26", "Error: NameError"]
+explain = "The second PRICE line is a comment, so it's ignored."
+
+[[items]]
+unit = 16
+code = '''
+colors = ["red", "green" "blue"]
+print(len(colors))
+'''
+output = "2"
+wrong = ["3", "1", "Error: SyntaxError"]
+explain = "The comma after green is missing. Python joins the two texts into one: greenblue."
+
+[[items]]
+unit = 16
+code = '''
+TAX = 1
+total = 10 + TAX
+TAX = 5
+print(total)
+'''
+output = "11"
+wrong = ["15", "16", "10"]
+explain = "total was worked out when TAX was 1. Changing TAX afterwards doesn't change it."
+
+[[items]]
+unit = 17
+code = '''
+def go():
+    print("go!")
+
+action = go
+print("set")
+'''
+output = "set"
+wrong = ["go!\nset", "set\ngo!", "go!"]
+explain = "action = go has no brackets, so the function never runs."
+
+[[items]]
+unit = 17
+code = '''
+def add(a: int, b: int) -> int:
+    return a + b
+
+print(add("2", "3"))
+'''
+output = "23"
+wrong = ["5", "Error: TypeError", "2 3"]
+explain = "Python doesn't enforce type hints. Two pieces of text are joined."
+
+[[items]]
+unit = 17
+code = '''
+def count(*args):
+    return len(args)
+
+print(count("a", "b"), count())
+'''
+output = "2 0"
+wrong = ["2 1", "1 0", "Error: TypeError"]
+explain = "*args collects every value passed in: two the first time, none the second."
+
+[[items]]
+unit = 17
+code = '''
+data = {"users": [{"name": "Al"}, {"name": "Bo"}]}
+print(data["users"][1]["name"])
+'''
+output = "Bo"
+wrong = ["Al", "name", "Error: KeyError"]
+explain = "users is a list, and [1] is its second item."
+
+[[items]]
+unit = 17
+code = '''
+data = [{"id": 7}]
+print(data["id"])
+'''
+output = "Error: TypeError"
+wrong = ["7", "Error: KeyError", "{'id': 7}"]
+explain = "data is a list, so it needs a number: data[0][\"id\"]."
+
+[[items]]
+unit = 17
+code = '''
+if __name__ == "__main__":
+    print("A")
+print("B")
+'''
+output = "A\nB"
+wrong = ["B", "A", "B\nA"]
+explain = "Run directly, __name__ is \"__main__\", so A prints. B always prints."
+
+[[items]]
+unit = 17
+code = '''
+def check(n):
+    if n < 0:
+        raise ValueError("negative")
+    return n
+
+try:
+    check(-1)
+    print("fine")
+except ValueError as e:
+    print("caught", e)
+'''
+output = "caught negative"
+wrong = ["fine", "caught", "fine\ncaught negative"]
+explain = "raise jumps straight to except, so \"fine\" is skipped. e is the message."
+
+[[items]]
+unit = 17
+code = '''
+def steps():
+    yield 1
+    yield 2
+
+print(sum(steps()))
+'''
+output = "3"
+wrong = ["1", "2", "Error: TypeError"]
+explain = "yield hands over 1 and then 2, and sum adds them up."
+
+[[items]]
+unit = 18
+code = '''
+defaults = {"size": 10, "bold": False}
+saved = {"size": 14}
+settings = defaults.copy()
+settings.update(saved)
+print(settings["size"], defaults["size"])
+'''
+output = "14 10"
+wrong = ["14 14", "10 10", "10 14"]
+explain = "update changes only the copy. The defaults stay as they were."
+
+[[items]]
+unit = 18
+code = '''
+import json
+print(json.loads('{"on": true}'))
+'''
+output = "{'on': True}"
+wrong = ["{\"on\": true}", "Error: NameError", "{'on': 'true'}"]
+explain = "JSON's true becomes Python's True, and the result is a normal dictionary."
+
+[[items]]
+unit = 18
+code = '''
+from pathlib import Path
+p = Path("data") / "scores.json"
+print(p.name, p.suffix)
+'''
+output = "scores.json .json"
+wrong = ["data/scores.json json", "scores .json", "data .json"]
+explain = "name is the last part of the path and suffix is the ending, with its dot."
+
+[[items]]
+unit = 19
+code = '''
+actions = {"a": lambda: print("one"), "b": lambda: print("two")}
+for event in ["b", "x", "a"]:
+    if event in actions:
+        actions[event]()
+'''
+output = "two\none"
+wrong = ["one\ntwo", "two\nx\none", "Error: KeyError"]
+explain = "Events run in order. x isn't in actions, so it's skipped."
+
+[[items]]
+unit = 19
+code = '''
+class Label:
+    def __init__(self, text):
+        self.text = text
+
+score = 0
+label = Label(str(score))
+score += 5
+print(label.text)
+'''
+output = "0"
+wrong = ["5", "score", "Error: TypeError"]
+explain = "Changing score doesn't change the label. It still holds the old text."
+
+[[items]]
+unit = 19
+code = '''
+color = "#ff8000"
+red = int(color[1:3], 16)
+green = int(color[3:5], 16)
+print(red, green)
+'''
+output = "255 128"
+wrong = ["ff 80", "128 255", "255 80"]
+explain = "The pairs are red, green, blue. ff is 255, and 80 is 128 (int with 16 reads hex)."
+
+[[items]]
+unit = 19
+code = '''
+page = "<li>Tea</li><li>Cake</li>"
+print(page.count("<li>"), page.count("li"))
+'''
+output = "2 4"
+wrong = ["2 2", "4 4", "4 2"]
+explain = "There are 2 opening tags. The letters li also appear in the 2 closing tags."
+
+[[items]]
+unit = 19
+code = '''
+def on_click(step=1):
+    print("clicked", step)
+
+run_later = lambda: on_click(5)
+print("ready")
+run_later()
+'''
+output = "ready\nclicked 5"
+wrong = ["clicked 5\nready", "ready\nclicked 1", "ready"]
+explain = "The lambda waits. It calls on_click(5) only when run_later() runs."

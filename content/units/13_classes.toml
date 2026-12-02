@@ -1,0 +1,473 @@
+id = "classes"
+number = 13
+title = "Classes & Objects"
+icon = "🏗️"
+description = "Bundle data and behaviour together. Create your own types with class, __init__ and methods, and learn when a class is the right tool."
+
+[[lessons]]
+id = "u13_class"
+title = "Your First Class"
+body = '''
+# Making your own types
+
+You've used lots of types: `str`, `list`, `dict`. A **class** lets you make your own.
+
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+rex = Dog("Rex", 4)
+luna = Dog("Luna", 2)
+print(rex.name, rex.age)    # Rex 4
+print(luna.name)            # Luna
+```
+
+- `class Dog:` defines a blueprint. Class names use **CapitalWords**
+- `rex = Dog("Rex", 4)` builds an **object** (an *instance*) from that blueprint
+- `__init__` runs automatically when an object is created. It sets up the object's data
+- `self` means "this particular object". `self.name = name` stores the name **on the object**
+
+Each object has its own data: `rex.name` and `luna.name` are different.
+
+These values (`name`, `age`) are called **attributes**.
+'''
+example = '''
+class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+b1 = Book("Dune", "Frank Herbert", 412)
+b2 = Book("The Hobbit", "J.R.R. Tolkien", 310)
+
+for book in [b1, b2]:
+    print(f"{book.title} by {book.author}: {book.pages} pages")
+
+b2.pages = 320   # attributes can be changed
+print(b2.pages)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+class Box:
+    def __init__(self, size):
+        self.size = size
+
+a = Box(3)
+b = Box(5)
+a.size = 10
+print(a.size + b.size)
+'''
+choices = ["15", "8", "13", "20"]
+answer = 0
+explain = "Each Box has its own size. a.size was changed to 10, b.size is still 5. 10 + 5 = 15."
+
+[lessons.exercise]
+prompt = '''
+Create a class `Player` whose `__init__` takes a `name` and stores it, and also sets `score` to `0` and `lives` to `3` (these two aren't parameters).
+
+Then create a player called `"Ana"` stored in `p1`, and print:
+
+```
+Ana has 3 lives and 0 points
+```
+'''
+starter = '''
+class Player:
+    def __init__(self):
+        pass
+
+'''
+solution = '''
+class Player:
+    def __init__(self, name):
+        self.name = name
+        self.score = 0
+        self.lives = 3
+
+p1 = Player("Ana")
+print(f"{p1.name} has {p1.lives} lives and {p1.score} points")
+'''
+hints = ["def __init__(self, name): then self.name = name", "Set self.score = 0 and self.lives = 3 inside __init__ too."]
+expected_output = "Ana has 3 lives and 0 points"
+[[lessons.exercise.tests]]
+code = '''
+p = Player("Zed")
+assert (p.name, p.score, p.lives) == ("Zed", 0, 3)
+'''
+label = "Player(\"Zed\") has name, score 0, lives 3"
+
+[[lessons]]
+id = "u13_methods"
+title = "Methods: Things Objects Can Do"
+body = '''
+# Methods
+
+A **method** is a function that belongs to a class. It always takes `self` first, so it can use and change the object's data:
+
+```python
+class BankAccount:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def describe(self):
+        return f"{self.owner}: ${self.balance}"
+
+acct = BankAccount("Sam")
+acct.deposit(50)
+acct.deposit(25)
+print(acct.describe())    # Sam: $75
+```
+
+When you call `acct.deposit(50)`, Python passes `acct` as `self` automatically. You only provide `amount`.
+
+## Forgetting self
+
+```python
+def deposit(amount):          # ❌ missing self
+```
+
+gives `TypeError: deposit() takes 1 positional argument but 2 were given`. The "2" includes the hidden `self`!
+'''
+example = '''
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def click(self):
+        self.count += 1
+
+    def reset(self):
+        self.count = 0
+
+c = Counter()
+for _ in range(3):
+    c.click()
+print("Clicked", c.count, "times")
+c.reset()
+print("After reset:", c.count)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+class Light:
+    def __init__(self):
+        self.on = False
+    def toggle(self):
+        self.on = not self.on
+
+l = Light()
+l.toggle()
+l.toggle()
+l.toggle()
+print(l.on)
+'''
+choices = ["True", "False", "None", "3"]
+answer = 0
+explain = "It starts False and flips three times: True, False, True."
+
+[lessons.exercise]
+prompt = '''
+Build a `BankAccount` class:
+
+- `__init__(self, owner)`: stores `owner`, sets `balance` to `0`
+- `deposit(self, amount)`: adds to the balance
+- `withdraw(self, amount)`: subtracts from the balance **only if there's enough money**, and returns `True`. If there isn't enough, leaves the balance alone and returns `False`
+
+The checker will test your class directly.
+'''
+starter = '''
+class BankAccount:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+'''
+solution = '''
+class BankAccount:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            return False
+        self.balance -= amount
+        return True
+'''
+hints = ["Each method needs self as its first parameter.", "In withdraw: if amount > self.balance: return False. Otherwise subtract and return True."]
+[[lessons.exercise.tests]]
+code = '''
+a = BankAccount("Ana")
+a.deposit(100)
+assert a.balance == 100
+'''
+label = "deposit adds money"
+[[lessons.exercise.tests]]
+code = '''
+a = BankAccount("Ana")
+a.deposit(100)
+assert a.withdraw(30) is True and a.balance == 70
+'''
+label = "withdraw takes money out and returns True"
+[[lessons.exercise.tests]]
+code = '''
+a = BankAccount("Ana")
+a.deposit(20)
+assert a.withdraw(50) is False and a.balance == 20
+'''
+label = "withdraw refuses if there isn't enough money"
+
+[[lessons]]
+id = "u13_str_repr"
+title = "Printing Objects Nicely"
+body = '''
+# __str__
+
+By default, printing an object is ugly:
+
+```python
+print(rex)   # <__main__.Dog object at 0x10a3b2c90>
+```
+
+Add a `__str__` method to control how it looks:
+
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def __str__(self):
+        return f"{self.name} ({self.age} years)"
+
+print(Dog("Rex", 4))   # Rex (4 years)
+```
+
+Methods with double underscores on both sides (*dunder* methods) are special hooks Python calls for you: `__init__` when creating, `__str__` when printing, `__len__` for `len()`, and many more.
+
+## Objects in lists
+
+Classes really shine when you have lots of objects:
+
+```python
+dogs = [Dog("Rex", 4), Dog("Luna", 2)]
+oldest = max(dogs, key=lambda d: d.age)
+print("Oldest:", oldest)
+```
+
+`lambda d: d.age` is a tiny unnamed function meaning "give me the dog's age". You'll meet it often in sorting code.
+'''
+example = '''
+class Song:
+    def __init__(self, title, seconds):
+        self.title = title
+        self.seconds = seconds
+
+    def __str__(self):
+        m, s = divmod(self.seconds, 60)
+        return f"{self.title} [{m}:{s:02d}]"
+
+playlist = [Song("Intro", 95), Song("Anthem", 241), Song("Outro", 130)]
+for song in playlist:
+    print(song)
+total = sum(s.seconds for s in playlist)
+print("Total minutes:", round(total / 60, 1))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+class Temp:
+    def __init__(self, c):
+        self.c = c
+    def __str__(self):
+        return f"{self.c}°C"
+
+print(Temp(21))
+'''
+choices = ["21°C", "<__main__.Temp object>", "21", "Temp(21)"]
+answer = 0
+explain = "print calls __str__, which returns \"21°C\"."
+
+[lessons.exercise]
+prompt = '''
+Create a class `Product` with `name` and `price` attributes, and a `__str__` that returns e.g. `Laptop - $999.00` (price with 2 decimals).
+
+Then make a list `products` with three products of your choice and print them **sorted by price, cheapest first** (one per line).
+'''
+starter = '''
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+products = []
+'''
+solution = '''
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.name} - ${self.price:.2f}"
+
+products = [Product("Laptop", 999), Product("Mouse", 25.5), Product("Desk", 180)]
+for p in sorted(products, key=lambda p: p.price):
+    print(p)
+'''
+hints = ["def __str__(self): return f\"{self.name} - ${self.price:.2f}\"", "sorted(products, key=lambda p: p.price)"]
+[[lessons.exercise.tests]]
+code = '''
+got = str(Product("Pen", 1.5))
+assert got == "Pen - $1.50", f"got {got!r}"
+'''
+label = "str(Product(\"Pen\", 1.5)) is \"Pen - $1.50\""
+[[lessons.exercise.tests]]
+code = '''
+assert len(products) == 3, "Make three products"
+expected = [str(p) for p in sorted(products, key=lambda p: p.price)]
+assert __output__.strip().splitlines() == expected, "Print them cheapest first"
+'''
+label = "Three products printed cheapest first"
+
+[[lessons]]
+id = "u13_when"
+title = "When to Use a Class"
+body = '''
+# Do I need a class?
+
+Classes are powerful, but not always needed. A good rule:
+
+- **Just data?** A dict (or a dataclass, below) is often enough.
+- **Just a calculation?** A function is fine.
+- **Data + behaviour that changes that data?** A class is a great fit: a bank account, a game character, a shopping cart.
+
+## Dataclasses: less typing
+
+For classes that mostly hold data, Python has a shortcut that writes `__init__` (and a nice printout) for you:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: float
+    y: float
+
+p = Point(3, 4)
+print(p)        # Point(x=3, y=4)
+```
+
+The `x: float` parts are **type hints**. They document what type each field should be. You'll see them everywhere in modern and AI-generated code.
+
+## Inheritance (a taste)
+
+A class can build on another:
+
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+
+class Cat(Animal):
+    def speak(self):
+        return "Meow"
+
+print(Cat("Tom").speak())   # Meow
+```
+
+`Cat` gets everything from `Animal` and overrides `speak`.
+'''
+example = '''
+from dataclasses import dataclass
+
+@dataclass
+class Item:
+    name: str
+    price: float
+    qty: int = 1
+
+    def total(self):
+        return self.price * self.qty
+
+cart = [Item("Pen", 1.5, 4), Item("Notebook", 3.25)]
+for item in cart:
+    print(item, "→", item.total())
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+class Shape:
+    def sides(self):
+        return 0
+
+class Triangle(Shape):
+    def sides(self):
+        return 3
+
+class Blob(Shape):
+    pass
+
+print(Triangle().sides(), Blob().sides())
+'''
+choices = ["3 0", "3 3", "0 0", "Error: AttributeError"]
+answer = 0
+explain = "Triangle overrides sides() to return 3. Blob doesn't, so it uses Shape's version, which returns 0."
+
+[lessons.exercise]
+prompt = '''
+Use `@dataclass` to create a class `Task` with:
+
+- `title: str`
+- `done: bool = False` (defaults to False)
+
+Then write a **function** (not a method) `remaining(tasks)` that returns how many tasks in a list are **not** done.
+
+```python
+tasks = [Task("Learn classes"), Task("Make tea", True), Task("Build app")]
+print(remaining(tasks))   # 2
+```
+'''
+starter = '''
+from dataclasses import dataclass
+
+'''
+solution = '''
+from dataclasses import dataclass
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+
+def remaining(tasks):
+    return sum(1 for t in tasks if not t.done)
+
+tasks = [Task("Learn classes"), Task("Make tea", True), Task("Build app")]
+print(remaining(tasks))
+'''
+hints = ["@dataclass goes on the line right above class Task:", "Count with a loop: for t in tasks: if not t.done: count += 1"]
+expected_output = "2"
+[[lessons.exercise.tests]]
+code = 'assert Task("x").done is False and Task("y", True).done is True'
+label = "Task has a done field that defaults to False"
+[[lessons.exercise.tests]]
+code = 'assert remaining([]) == 0 and remaining([Task("a", True)]) == 0 and remaining([Task("a")]) == 1'
+label = "remaining() counts correctly"

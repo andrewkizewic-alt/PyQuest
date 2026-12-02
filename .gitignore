@@ -1,0 +1,12 @@
+dist/
+build/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+.DS_Store
+shots/

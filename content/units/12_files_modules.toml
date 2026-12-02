@@ -1,0 +1,314 @@
+id = "files_modules"
+number = 12
+title = "Files & Modules"
+icon = "📁"
+description = "Save and load data with files, import code from Python's huge standard library, and work with JSON."
+
+[[lessons]]
+id = "u12_files"
+title = "Reading & Writing Files"
+body = '''
+# Files
+
+Variables vanish when your program ends. **Files** let data stick around.
+
+## Writing
+
+```python
+with open("notes.txt", "w") as f:
+    f.write("First line\n")
+    f.write("Second line\n")
+```
+
+- `"w"` = write mode (creates the file, or **replaces** it if it exists)
+- `"a"` = append mode (adds to the end)
+- `\n` = a new line (write doesn't add one for you)
+
+## Reading
+
+```python
+with open("notes.txt") as f:
+    text = f.read()          # the whole file as one string
+print(text)
+
+with open("notes.txt") as f:
+    for line in f:           # one line at a time
+        print(line.strip())
+```
+
+## Why `with`?
+
+`with` automatically **closes** the file when the block ends, even if an error happens. Always use it.
+
+## Strange characters like Ã©?
+
+Add `encoding="utf-8"` when you open a file, both for reading and writing. Then accents and emoji come out right on every computer:
+
+```python
+with open("notes.txt", encoding="utf-8") as f:
+    text = f.read()
+```
+
+> 💡 In PyQuest, files are created in your sandbox folder (Playground → 📂 Sandbox folder), so you can open them and look!
+'''
+example = '''
+with open("diary.txt", "w") as f:
+    f.write("Day 1: Started learning Python\n")
+    f.write("Day 2: Learned about files\n")
+
+with open("diary.txt", "a") as f:
+    f.write("Day 3: Still going strong!\n")
+
+with open("diary.txt") as f:
+    for number, line in enumerate(f, start=1):
+        print(number, line.strip())
+'''
+
+[lessons.quiz]
+question = "A file contains \"hello\". What does it contain after this runs?"
+code = '''
+with open("f.txt", "w") as f:
+    f.write("bye")
+'''
+choices = ["bye", "hellobye", "hello\nbye", "hello"]
+answer = 0
+explain = "\"w\" mode replaces the whole file. To add to the end you'd use \"a\" (append)."
+
+[lessons.exercise]
+prompt = '''
+1. Write the three words `red`, `green`, `blue` to a file called `colours.txt`, **one per line**.
+2. Read the file back and print how many lines it has:
+
+```
+3 colours saved
+```
+'''
+starter = '''
+colours = ["red", "green", "blue"]
+
+'''
+solution = '''
+colours = ["red", "green", "blue"]
+with open("colours.txt", "w") as f:
+    for c in colours:
+        f.write(c + "\n")
+
+with open("colours.txt") as f:
+    lines = f.readlines()
+print(len(lines), "colours saved")
+'''
+hints = ["Loop over the list and f.write(c + \"\\n\") for each one.", "Open the file again (without \"w\") and use f.readlines() to get a list of lines."]
+expected_output = "3 colours saved"
+[[lessons.exercise.tests]]
+code = 'assert open("colours.txt").read().split() == ["red", "green", "blue"], "colours.txt should contain red, green, blue on separate lines"'
+label = "colours.txt has one colour per line"
+
+[[lessons]]
+id = "u12_modules"
+title = "Importing Modules"
+body = '''
+# Batteries included
+
+Python comes with a huge **standard library** of ready-made modules. Use `import` to load one:
+
+```python
+import math
+print(math.sqrt(16))    # 4.0
+print(math.pi)          # 3.141592653589793
+
+import random
+print(random.randint(1, 6))          # a dice roll
+print(random.choice(["a", "b"]))     # random item
+```
+
+## Importing specific names
+
+```python
+from math import sqrt, pi
+print(sqrt(25))
+```
+
+## Nicknames
+
+```python
+import datetime as dt
+print(dt.date.today())
+```
+
+## Useful modules to know
+
+- `math`: sqrt, floor, ceil, pi
+- `random`: random numbers and choices
+- `datetime`: dates and times
+- `json`: read and write JSON data
+- `os` / `pathlib`: files and folders
+- `time`: sleeping and timing
+
+> 💡 `pip install` adds modules other people made, like `requests` or `pandas`. That's what AI tools mean by "install this package". Programs you run inside PyQuest can only use the built-in ones. Unit 18 covers packages.
+'''
+example = '''
+import random
+import math
+from datetime import date
+
+roll = random.randint(1, 6)
+print("You rolled a", roll)
+print("Square root of 50 is about", round(math.sqrt(50), 2))
+print("A circle with radius 3 has area", round(math.pi * 3 ** 2, 2))
+print("Today is", date.today())
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+import math
+print(math.floor(3.7), math.ceil(3.2))
+'''
+choices = ["3 4", "4 3", "3 3", "4 4"]
+answer = 0
+explain = "floor rounds down (3.7 → 3), ceil rounds up (3.2 → 4)."
+
+[lessons.exercise]
+prompt = '''
+Write a function `hypotenuse(a, b)` that **returns** the length of the long side of a right-angled triangle using Pythagoras:
+
+**c = √(a² + b²)**
+
+Use `math.sqrt`. Then print `hypotenuse(3, 4)`:
+
+```
+5.0
+```
+'''
+starter = '''
+def hypotenuse(a, b):
+    return (a ** 2 + b ** 2)
+
+print(hypotenuse(3, 4))
+'''
+solution = '''
+import math
+
+def hypotenuse(a, b):
+    return math.sqrt(a ** 2 + b ** 2)
+
+print(hypotenuse(3, 4))
+'''
+hints = ["Add import math at the top.", "Wrap the sum in math.sqrt(...)."]
+expected_output = "5.0"
+must_use = [{ text = "import math", why = "Imports the math module" }]
+[[lessons.exercise.tests]]
+code = 'assert hypotenuse(5, 12) == 13.0'
+label = "hypotenuse(5, 12) returns 13.0"
+
+[[lessons]]
+id = "u12_json"
+title = "JSON: Data That Travels"
+body = '''
+# JSON
+
+**JSON** is the universal format for sending data between programs and over the web. It looks almost exactly like Python dicts and lists:
+
+```json
+{"name": "Ana", "skills": ["python", "sql"], "active": true}
+```
+
+The `json` module converts back and forth:
+
+```python
+import json
+
+data = {"name": "Ana", "level": 3}
+
+text = json.dumps(data)            # dict → JSON string
+back = json.loads(text)            # JSON string → dict
+```
+
+## Saving to and loading from a file
+
+```python
+with open("save.json", "w") as f:
+    json.dump(data, f, indent=2)
+
+with open("save.json") as f:
+    loaded = json.load(f)
+```
+
+`dumps` / `loads` (with **s**) work with **s**trings. `dump` / `load` work with files.
+
+This is exactly how many apps save settings and how APIs send data, so you'll see it constantly in real code.
+'''
+example = '''
+import json
+
+game = {"player": "Sam", "level": 4, "inventory": ["sword", "map"]}
+
+with open("savegame.json", "w") as f:
+    json.dump(game, f, indent=2)
+
+with open("savegame.json") as f:
+    print(f.read())
+
+with open("savegame.json") as f:
+    loaded = json.load(f)
+print("Welcome back,", loaded["player"], "on level", loaded["level"])
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+import json
+data = json.loads('{"a": [1, 2, 3]}')
+print(len(data["a"]))
+'''
+choices = ["3", "1", "Error: KeyError", "6"]
+answer = 0
+explain = "json.loads turns the text into a dict, and data[\"a\"] is the list [1, 2, 3], which has 3 items."
+
+[lessons.exercise]
+prompt = '''
+Write two functions:
+
+- `save_scores(scores, filename)`: saves a dict of scores to a JSON file
+- `load_scores(filename)`: loads and **returns** the dict
+
+Then save `{"Ana": 120, "Ben": 95}` to `scores.json`, load it back, and print Ana's score:
+
+```
+120
+```
+'''
+starter = '''
+import json
+
+def save_scores(scores, filename):
+    pass
+
+def load_scores(filename):
+    pass
+
+save_scores({"Ana": 120, "Ben": 95}, "scores.json")
+print(load_scores("scores.json")["Ana"])
+'''
+solution = '''
+import json
+
+def save_scores(scores, filename):
+    with open(filename, "w") as f:
+        json.dump(scores, f)
+
+def load_scores(filename):
+    with open(filename) as f:
+        return json.load(f)
+
+save_scores({"Ana": 120, "Ben": 95}, "scores.json")
+print(load_scores("scores.json")["Ana"])
+'''
+hints = ["with open(filename, \"w\") as f: json.dump(scores, f)", "with open(filename) as f: return json.load(f)"]
+expected_output = "120"
+[[lessons.exercise.tests]]
+code = '''
+save_scores({"Zed": 7}, "test_check.json")
+assert load_scores("test_check.json") == {"Zed": 7}
+'''
+label = "Saving then loading gives the same dict back"

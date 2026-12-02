@@ -1,0 +1,232 @@
+id = "input"
+number = 5
+title = "Input & Conversion"
+icon = "⌨️"
+description = "Make programs interactive with input(), and convert between text and numbers so maths on user input works."
+
+[[lessons]]
+id = "u5_input"
+title = "Asking the User"
+body = '''
+# input()
+
+`input()` pauses your program, waits for the user to type something and press Enter, then gives you what they typed **as a string**:
+
+```python
+name = input("What's your name? ")
+print(f"Hello, {name}!")
+```
+
+The text inside `input(...)` is the **prompt** shown to the user. Leave a space at the end so their answer doesn't stick to it.
+
+In PyQuest, when your program calls `input()`, a box appears under the output. Type there and press Enter.
+
+## Checking your answers
+
+When PyQuest checks a challenge, it types the answers for you and shows them in the output, just like a terminal would:
+
+```
+What's your name? Sam
+Hello, Sam!
+```
+'''
+example = '''
+name = input("What's your name? ")
+food = input("What's your favourite food? ")
+print(f"{name} loves {food}! Excellent choice.")
+'''
+example_note = "Run this and type your answers in the box that appears under the output."
+
+[lessons.quiz]
+question = "A user types 42 at this prompt. What type is answer?"
+code = '''
+answer = input("Pick a number: ")
+'''
+choices = ["str", "int", "float", "bool"]
+answer = 0
+explain = "input() ALWAYS returns a string, even if the user types digits."
+
+[lessons.exercise]
+prompt = '''
+Write a program that asks for the user's **name** and their **city**, then greets them.
+
+Use these exact prompts and output:
+
+```
+Name? Lee
+City? Paris
+Hi Lee from Paris!
+```
+
+(Here the user typed `Lee` and `Paris`.)
+'''
+starter = '''
+name = input("Name? ")
+
+'''
+solution = '''
+name = input("Name? ")
+city = input("City? ")
+print(f"Hi {name} from {city}!")
+'''
+hints = ["Call input() twice, once for each question.", "print(f\"Hi {name} from {city}!\")"]
+inputs = ["Lee", "Paris"]
+expected_output = '''
+Name? Lee
+City? Paris
+Hi Lee from Paris!
+'''
+
+[[lessons]]
+id = "u5_converting"
+title = "Text to Numbers"
+body = '''
+# Converting types
+
+Since `input()` gives a string, you can't do maths with it directly:
+
+```python
+age = input("Age? ")     # user types 30
+print(age + 1)           # TypeError: can only concatenate str...
+```
+
+Convert it first:
+
+- `int("30")` gives `30`, a whole number
+- `float("4.5")` gives `4.5`, a decimal number
+- `str(30)` gives `"30"`, text
+
+```python
+age = int(input("Age? "))
+print(f"Next year you'll be {age + 1}")
+```
+
+Wrapping `input()` in `int()` is a pattern you'll see everywhere.
+
+## When conversion fails
+
+`int("hello")` or even `int("4.5")` gives a **ValueError**. We'll learn to handle that gracefully in Unit 11.
+'''
+example = '''
+age = int(input("How old are you? "))
+months = age * 12
+print(f"That's about {months} months!")
+
+height = float(input("Height in metres? "))
+print(f"Double your height: {height * 2} m")
+'''
+example_note = "Try typing a word instead of a number to see what error you get."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+a = "3"
+b = "4"
+print(int(a) + int(b), a + b)
+'''
+choices = ["7 34", "34 7", "7 7", "34 34"]
+answer = 0
+explain = "int(a) + int(b) adds the numbers 3 and 4. a + b joins the strings \"3\" and \"4\"."
+
+[lessons.exercise]
+prompt = '''
+Ask for two whole numbers and print their sum.
+
+```
+First number? 8
+Second number? 5
+8 + 5 = 13
+```
+'''
+starter = '''
+a = input("First number? ")
+b = input("Second number? ")
+print(f"{a} + {b} = {a + b}")
+'''
+solution = '''
+a = int(input("First number? "))
+b = int(input("Second number? "))
+print(f"{a} + {b} = {a + b}")
+'''
+hints = ["Right now a + b joins two strings: \"8\" + \"5\" = \"85\".", "Wrap each input() in int(...)."]
+inputs = ["8", "5"]
+expected_output = '''
+First number? 8
+Second number? 5
+8 + 5 = 13
+'''
+
+[[lessons]]
+id = "u5_mini_calc"
+title = "Mini Project: Tip Calculator"
+body = '''
+# Putting it together
+
+Let's combine everything so far into a small but real program: a **tip calculator**.
+
+The steps:
+
+1. Ask for the bill amount (a decimal, so use `float`)
+2. Ask for the tip percentage (a whole number, so use `int`)
+3. Work out the tip and the total
+4. Print them nicely with 2 decimal places
+
+```python
+bill = float(input("Bill? "))
+tip_percent = int(input("Tip %? "))
+tip = bill * tip_percent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+```
+
+> 💡 Breaking a problem into small numbered steps before coding is exactly what professional programmers do, and it's also how to write great prompts for AI tools.
+'''
+example = '''
+bill = float(input("Bill amount? "))
+tip_percent = int(input("Tip percentage? "))
+tip = bill * tip_percent / 100
+total = bill + tip
+print(f"Tip: {tip:.2f}")
+print(f"Total: {total:.2f}")
+'''
+
+[lessons.quiz]
+question = "Which line correctly reads a price like 4.99 from the user?"
+choices = ["price = float(input(\"Price? \"))", "price = int(input(\"Price? \"))", "price = input(float(\"Price? \"))", "price = input(\"Price? \") + 0.0"]
+answer = 0
+explain = "int() can't convert \"4.99\" (it has a decimal point). float() can. And the conversion goes around input(), not inside it."
+
+[lessons.exercise]
+prompt = '''
+Build a tip calculator **that also splits the bill**.
+
+Ask for the bill, the tip percentage, and the number of people. Print each person's share to 2 decimal places:
+
+```
+Bill? 60
+Tip %? 10
+People? 4
+Each person pays 16.50
+```
+'''
+starter = '''
+bill = float(input("Bill? "))
+
+'''
+solution = '''
+bill = float(input("Bill? "))
+tip_percent = int(input("Tip %? "))
+people = int(input("People? "))
+total = bill + bill * tip_percent / 100
+share = total / people
+print(f"Each person pays {share:.2f}")
+'''
+hints = ["Total = bill + bill * tip_percent / 100", "Then divide the total by the number of people, and use :.2f in the f-string."]
+inputs = ["60", "10", "4"]
+expected_output = '''
+Bill? 60
+Tip %? 10
+People? 4
+Each person pays 16.50
+'''

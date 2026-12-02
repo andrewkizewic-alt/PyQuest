@@ -1,0 +1,1767 @@
+id = "buttons_screens"
+number = 19
+title = "Buttons & Screens"
+icon = "🖥️"
+unlock_after = 17
+description = "How apps look and respond. Build real windows with buttons in Python, then learn to read and tweak web pages made with HTML, CSS and JavaScript. Unlocks after Unit 17."
+
+[[lessons]]
+id = "u19_big_picture"
+title = "How Apps Are Put Together"
+body = '''
+# The part you see and the part that thinks
+
+Almost every app has two halves:
+
+- **The UI** (user interface): windows, buttons, text. What you see and click
+- **The logic**: the rules and the maths. What happens behind the scenes
+
+When you click **Pay**, the UI notices the click. The logic works out the total. The UI shows it.
+
+## Which tools make the UI?
+
+- **A desktop app in Python** (like PyQuest): Python makes the windows too, using a library. PyQuest uses **PySide6**
+- **A website**: **HTML** says what's on the page, **CSS** says how it looks, and **JavaScript** makes it respond
+- **A website with Python behind it**: HTML, CSS and JavaScript in front, Python doing the logic
+
+You'll hear **front end** (the UI) and **back end** (the logic).
+
+## Apps wait
+
+The programs you've written so far run from top to bottom and stop. An app is different. It sets up its window, then **waits for something to happen**:
+
+```python
+while app_is_open:
+    event = wait_for_something()    # a click, a key press...
+    run_the_function_for(event)
+```
+
+This is called the **event loop**. You don't write it yourself: the library does. You only say **which function goes with which event**.
+
+> 💡 When you want to change an app, first ask: is this about how it **looks**, or what it **does**? That tells you which half to search.
+'''
+example = '''
+# A pretend app, so you can see the event loop.
+
+score = 0
+
+def on_plus():
+    global score
+    score += 1
+
+def on_reset():
+    global score
+    score = 0
+
+# which function goes with which event
+actions = {"plus": on_plus, "reset": on_reset}
+
+# pretend the user clicked these
+events = ["plus", "plus", "reset", "plus", "close"]
+
+for event in events:
+    if event == "close":
+        break
+    actions[event]()
+    print(f"{event}: score is now {score}")
+print("App closed")
+'''
+example_note = "global lets a function change a variable outside it. Add a \"minus\" action: write the function, add it to actions, and put it in events."
+
+[lessons.quiz]
+question = "A button says \"Sumbit\" instead of \"Submit\". Which half of the app do you look in?"
+choices = ["The UI, because it's about what you see", "The logic, because a button does something", "The event loop", "The database"]
+answer = 0
+explain = "A spelling mistake on screen is in the UI. Search for the words \"Sumbit\"."
+
+[lessons.exercise]
+prompt = '''
+Finish this pretend app. Write `run(events)`:
+
+- Go through the events **in order**
+- `"close"` stops the app straight away
+- If the event is in `actions`, call its function
+- Ignore any event that isn't in `actions`
+
+```
+Saved
+Opened
+App closed
+```
+'''
+starter = '''
+def save():
+    print("Saved")
+
+def open_file():
+    print("Opened")
+
+actions = {"save": save, "open": open_file}
+
+def run(events):
+    pass
+
+run(["save", "wiggle", "open", "close", "save"])
+'''
+solution = '''
+def save():
+    print("Saved")
+
+def open_file():
+    print("Opened")
+
+actions = {"save": save, "open": open_file}
+
+def run(events):
+    for event in events:
+        if event == "close":
+            break
+        if event in actions:
+            actions[event]()
+    print("App closed")
+
+run(["save", "wiggle", "open", "close", "save"])
+'''
+hints = ["Use a for loop, and break when the event is \"close\".", "actions[event] is a function. Put () after it to run it."]
+expected_output = '''
+Saved
+Opened
+App closed
+'''
+[[lessons.exercise.tests]]
+code = '''
+import io, contextlib
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    run(["open", "open", "close"])
+assert out.getvalue().split() == ["Opened", "Opened", "App", "closed"], out.getvalue()
+'''
+label = "Works with other events"
+
+[[lessons]]
+id = "u19_window"
+title = "Your First Window"
+body = '''
+# A real window in Python
+
+```python
+from PySide6.QtWidgets import QApplication, QLabel
+
+app = QApplication([])              # 1. start the app
+window = QLabel("Hello!")           # 2. make something to show
+window.setWindowTitle("My app")
+window.resize(300, 120)
+window.show()                       # 3. show it
+app.exec()                          # 4. wait for clicks (the event loop)
+```
+
+Four steps, always in this order. Leave out step 1 and Qt stops with an error. Leave out step 4 and the window vanishes at once.
+
+## Widgets
+
+Everything on screen is a **widget**:
+
+- `QLabel`: text
+- `QPushButton`: a button
+- `QLineEdit`: a box to type one line in
+- `QCheckBox`: a tick box
+- `QWidget`: an empty box that holds other widgets
+
+The **Q** stands for **Qt** (say "cute"), the toolkit under PySide6.
+
+## Why put it in a function?
+
+You'll often see the window made inside a function or a class:
+
+```python
+def make_window():
+    window = QLabel("Hello!")
+    window.setWindowTitle("My app")
+    return window
+```
+
+It keeps the setup in one place. In this unit the checker calls `make_window()` too, so it can look at your window without showing it.
+
+> 💡 Click ▶ Run and a real window opens. Close it to finish. If you can't see it, look behind PyQuest or on the taskbar.
+
+> To try this outside PyQuest, first run `python -m pip install PySide6`.
+'''
+example = '''
+from PySide6.QtWidgets import QApplication, QLabel
+
+def make_window():
+    window = QLabel("Hello from my first window!")
+    window.setWindowTitle("My app")
+    window.resize(360, 140)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+print("You closed the window")
+'''
+example_note = "Run it: a real window opens! Close it to see the last line print. Then change the text, the title and the size."
+
+[lessons.quiz]
+question = "Your window flashes up and disappears. What's most likely missing?"
+choices = ["app.exec(), which keeps the app waiting", "window.setWindowTitle()", "A button", "print()"]
+answer = 0
+explain = "Without app.exec() there's no event loop, so Python reaches the end of the file and stops."
+
+[lessons.exercise]
+prompt = '''
+Change `make_window` so that:
+
+- the text is `Welcome, coder!`
+- the title is `Day One`
+- the window is `400` wide and `200` tall
+'''
+starter = '''
+from PySide6.QtWidgets import QApplication, QLabel
+
+def make_window():
+    window = QLabel("Hi")
+    window.setWindowTitle("Untitled")
+    window.resize(200, 100)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+solution = '''
+from PySide6.QtWidgets import QApplication, QLabel
+
+def make_window():
+    window = QLabel("Welcome, coder!")
+    window.setWindowTitle("Day One")
+    window.resize(400, 200)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+hints = ["All three changes are inside make_window.", "resize takes the width first, then the height."]
+[[lessons.exercise.tests]]
+code = 'assert make_window().text() == "Welcome, coder!", f"The text is {make_window().text()!r}"'
+label = "The text is Welcome, coder!"
+[[lessons.exercise.tests]]
+code = 'assert make_window().windowTitle() == "Day One", f"The title is {make_window().windowTitle()!r}"'
+label = "The title is Day One"
+[[lessons.exercise.tests]]
+code = '''
+w = make_window()
+assert (w.width(), w.height()) == (400, 200), f"The size is {w.width()} by {w.height()}"
+'''
+label = "The size is 400 by 200"
+
+[[lessons]]
+id = "u19_layouts"
+title = "Layouts: Where Things Go"
+body = '''
+# Don't place things by hand
+
+A window with several widgets needs a **layout**, which arranges them for you:
+
+```python
+window = QWidget()
+layout = QVBoxLayout(window)          # V = vertical, top to bottom
+layout.addWidget(QLabel("Name"))
+layout.addWidget(QLineEdit())
+layout.addWidget(QPushButton("Save"))
+```
+
+- `QVBoxLayout`: top to bottom
+- `QHBoxLayout`: side by side (H = horizontal)
+- `QGridLayout`: rows and columns
+
+## Order in the code = order on screen
+
+Want the button above the text box? Move its `addWidget` line up. That's one of the easiest UI changes there is.
+
+## A layout inside a layout
+
+To put two buttons side by side at the bottom:
+
+```python
+row = QHBoxLayout()
+row.addWidget(QPushButton("Cancel"))
+row.addWidget(QPushButton("OK"))
+layout.addLayout(row)                 # addLayout, not addWidget
+```
+
+## Space
+
+- `layout.setSpacing(10)`: the gap between things
+- `layout.setContentsMargins(20, 20, 20, 20)`: the gap around the edge
+- `layout.addStretch(1)`: stretchy empty space that pushes things apart
+
+## A widget isn't showing up?
+
+Almost always, someone made it but forgot to **add it to the layout**.
+'''
+example = '''
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QLineEdit,
+                               QPushButton, QVBoxLayout, QWidget)
+
+def make_window():
+    window = QWidget()
+    window.setWindowTitle("Sign up")
+    layout = QVBoxLayout(window)
+    layout.setSpacing(12)
+
+    layout.addWidget(QLabel("What's your name?"))
+    layout.addWidget(QLineEdit())
+
+    row = QHBoxLayout()
+    row.addStretch(1)
+    row.addWidget(QPushButton("Cancel"))
+    row.addWidget(QPushButton("OK"))
+    layout.addLayout(row)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.resize(320, 140)
+window.show()
+app.exec()
+'''
+example_note = "Try it: swap OK and Cancel, delete the addStretch line, or change the spacing to 40."
+
+[lessons.quiz]
+question = "You made a QLabel, but it doesn't appear in the window. What's the likely cause?"
+choices = ["It was never added to the layout", "Labels can't be shown in a window", "It needs a button first", "The window is too small"]
+answer = 0
+explain = "Making a widget doesn't place it. layout.addWidget(...) does."
+
+[lessons.exercise]
+prompt = '''
+Fix this window:
+
+1. The `title` label is **missing** from the layout. It should be at the **top**
+2. Put **No** and **Yes** side by side, in that order, in a `QHBoxLayout` called `row`
+
+From top to bottom: the title, then the question, then the two buttons.
+'''
+starter = '''
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel,
+                               QPushButton, QVBoxLayout, QWidget)
+
+def make_window():
+    window = QWidget()
+    layout = QVBoxLayout(window)
+    title = QLabel("Quick question")
+    question = QLabel("Do you like Python?")
+    yes = QPushButton("Yes")
+    no = QPushButton("No")
+
+    layout.addWidget(question)
+    layout.addWidget(yes)
+    layout.addWidget(no)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+solution = '''
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel,
+                               QPushButton, QVBoxLayout, QWidget)
+
+def make_window():
+    window = QWidget()
+    layout = QVBoxLayout(window)
+    title = QLabel("Quick question")
+    question = QLabel("Do you like Python?")
+    yes = QPushButton("Yes")
+    no = QPushButton("No")
+
+    layout.addWidget(title)
+    layout.addWidget(question)
+    row = QHBoxLayout()
+    row.addWidget(no)
+    row.addWidget(yes)
+    layout.addLayout(row)
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+hints = ["Add layout.addWidget(title) before the question line.", "Make row = QHBoxLayout(), add no and then yes to it, and finish with layout.addLayout(row)."]
+[[lessons.exercise.tests]]
+code = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+def places():
+    w = make_window()
+    w.resize(400, 300)
+    w.show()
+    QApplication.processEvents()
+    spots = {}
+    for x in w.findChildren(QLabel) + w.findChildren(QPushButton):
+        if x.isVisible():
+            spots[x.text()] = (x.y(), x.x())
+    return spots
+p = places()
+assert "Quick question" in p, "The title isn't in the window"
+assert p["Quick question"][0] < p["Do you like Python?"][0], "The title should be above the question"
+'''
+label = "The title is at the top"
+[[lessons.exercise.tests]]
+code = '''
+p = places()
+assert p["No"][0] == p["Yes"][0], "The buttons should be side by side"
+assert p["No"][1] < p["Yes"][1], "No should be to the left of Yes"
+assert p["No"][0] > p["Do you like Python?"][0], "The buttons should be below the question"
+'''
+label = "No and Yes are side by side at the bottom"
+
+[[lessons]]
+id = "u19_buttons"
+title = "Buttons That Do Something"
+body = '''
+# Connecting a click to a function
+
+You met this in Unit 17. Here it is for real:
+
+```python
+button = QPushButton("Say hi")
+button.clicked.connect(say_hi)     # no brackets!
+```
+
+`clicked` is a **signal**: "this just happened". `connect` says **which function to run** when it does.
+
+## Changing what's on screen
+
+```python
+label.setText("New words")     # change the text
+print(label.text())            # read the text
+button.setEnabled(False)       # gray it out
+label.hide()                   # make it disappear
+label.show()                   # bring it back
+```
+
+Notice the pattern: `text()` **reads** and `setText()` **changes**. Qt does this nearly everywhere.
+
+## Remembering things between clicks
+
+A click runs a function, and then its variables are gone. So what keeps the count? Usually a **class**, which stores it in `self`:
+
+```python
+class Counter(QWidget):
+    def __init__(self):
+        super().__init__()          # set up the QWidget part first
+        self.count = 0
+        self.label = QLabel("0")
+        button = QPushButton("Add one")
+        button.clicked.connect(self.add_one)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(button)
+
+    def add_one(self):
+        self.count += 1
+        self.label.setText(str(self.count))
+```
+
+`class Counter(QWidget)` means "a Counter **is a kind of** QWidget". Most AI-written Python apps look like this.
+
+> 💡 The screen doesn't update by itself. Changing `self.count` isn't enough: you must also call `setText`.
+'''
+example = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+class Counter(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Counter")
+        self.count = 0
+        self.label = QLabel("0")
+        button = QPushButton("Add one")
+        button.clicked.connect(self.add_one)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(button)
+
+    def add_one(self):
+        self.count += 1
+        self.label.setText(str(self.count))
+
+app = QApplication([])
+window = Counter()
+window.resize(240, 120)
+window.show()
+app.exec()
+'''
+example_note = "Click the button a few times. Then add a second button that takes one away, by copying how the first one is made."
+
+[lessons.quiz]
+question = "A button's function does self.score += 1, but the number on screen never changes. Why?"
+choices = ["Nothing called setText to update the label", "The button isn't connected", "score should be text", "Buttons can't change variables"]
+answer = 0
+explain = "The variable changed, but the label still shows its old text until you call setText."
+
+[lessons.exercise]
+prompt = '''
+Make this light switch work:
+
+1. Connect the button to `self.toggle`
+2. Finish `toggle`: it flips `self.on`, and the label shows `ON` or `OFF`
+3. The button's text changes too: `Turn off` when it's on, and `Turn on` when it's off
+'''
+starter = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+class Light(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.on = False
+        self.label = QLabel("OFF")
+        self.button = QPushButton("Turn on")
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(self.button)
+
+    def toggle(self):
+        self.on = not self.on
+
+app = QApplication([])
+window = Light()
+window.show()
+app.exec()
+'''
+solution = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+class Light(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.on = False
+        self.label = QLabel("OFF")
+        self.button = QPushButton("Turn on")
+        self.button.clicked.connect(self.toggle)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(self.button)
+
+    def toggle(self):
+        self.on = not self.on
+        if self.on:
+            self.label.setText("ON")
+            self.button.setText("Turn off")
+        else:
+            self.label.setText("OFF")
+            self.button.setText("Turn on")
+
+app = QApplication([])
+window = Light()
+window.show()
+app.exec()
+'''
+hints = ["In __init__: self.button.clicked.connect(self.toggle)", "In toggle, use if self.on: and else: to set both texts."]
+[[lessons.exercise.tests]]
+code = '''
+w = Light()
+w.button.click()
+assert w.on is True, "Clicking the button should turn the light on. Is it connected?"
+assert w.label.text() == "ON", f"The label says {w.label.text()!r}"
+assert w.button.text() == "Turn off", f"The button says {w.button.text()!r}"
+'''
+label = "One click turns it on"
+[[lessons.exercise.tests]]
+code = '''
+w = Light()
+w.button.click()
+w.button.click()
+assert w.on is False and w.label.text() == "OFF" and w.button.text() == "Turn on"
+'''
+label = "Two clicks turn it off again"
+
+[[lessons]]
+id = "u19_typing"
+title = "Reading What People Type"
+body = '''
+# Text boxes
+
+```python
+box = QLineEdit()
+box.setPlaceholderText("Your name")   # gray hint text
+name = box.text()                     # what they typed
+box.clear()                           # empty it
+```
+
+`box.text()` is always **text**, just like `input()`. So the same rules apply: convert it, and expect mistakes.
+
+```python
+def add_tip(self):
+    try:
+        bill = float(self.box.text())
+    except ValueError:
+        self.result.setText("Please type a number")
+        return
+    self.result.setText(f"Total: {bill * 1.1:.2f}")
+```
+
+In a window, show the problem **in a label**. Nobody sees `print` in a finished app.
+
+## Keep the maths out of the window
+
+```python
+def with_tip(bill, percent):       # logic: no widgets in here
+    return bill + bill * percent / 100
+```
+
+A function like this is easy to test and easy to fix. If the total is wrong, you know exactly where to look.
+
+## Other useful signals
+
+- `box.returnPressed`: they pressed Enter
+- `box.textChanged`: they typed or deleted something
+- `checkbox.toggled`: ticked or unticked
+
+> 💡 An error inside a button's function **doesn't close the app**. The click just seems to do nothing. When a button does nothing, look in the terminal for a traceback!
+'''
+example = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QLineEdit, QPushButton,
+                               QVBoxLayout, QWidget)
+
+def with_tip(bill, percent):
+    return bill + bill * percent / 100
+
+class TipWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Tip calculator")
+        self.box = QLineEdit()
+        self.box.setPlaceholderText("Bill")
+        self.result = QLabel("Type a bill and press the button")
+        button = QPushButton("Add 10% tip")
+        button.clicked.connect(self.show_total)
+        self.box.returnPressed.connect(self.show_total)
+        layout = QVBoxLayout(self)
+        for widget in (self.box, button, self.result):
+            layout.addWidget(widget)
+
+    def show_total(self):
+        try:
+            bill = float(self.box.text())
+        except ValueError:
+            self.result.setText("Please type a number")
+            return
+        self.result.setText(f"Total: {with_tip(bill, 10):.2f}")
+
+app = QApplication([])
+window = TipWindow()
+window.resize(300, 150)
+window.show()
+app.exec()
+'''
+example_note = "Try a number, a word, and an empty box. Press Enter as well as the button. Then change the tip to 15%. Two places need to change!"
+
+[lessons.quiz]
+question = "You click a button and nothing happens. No message, no crash. What's a good first step?"
+choices = ["Look in the terminal for a traceback", "Reinstall Python", "Rename the button", "Make the window bigger"]
+answer = 0
+explain = "An error in a button's function doesn't close the window, so the only sign is the traceback in the terminal."
+
+[lessons.exercise]
+prompt = '''
+Finish this temperature converter:
+
+1. `to_f(c)` **returns** Fahrenheit: `c * 9 / 5 + 32`
+2. `convert` reads the box and shows e.g. `77.0 F`
+3. If it isn't a number, show `Not a number`
+4. Connect the button
+'''
+starter = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QLineEdit, QPushButton,
+                               QVBoxLayout, QWidget)
+
+def to_f(c):
+    pass
+
+class Converter(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.box = QLineEdit()
+        self.button = QPushButton("Convert")
+        self.result = QLabel("")
+        layout = QVBoxLayout(self)
+        for widget in (self.box, self.button, self.result):
+            layout.addWidget(widget)
+
+    def convert(self):
+        pass
+
+app = QApplication([])
+window = Converter()
+window.show()
+app.exec()
+'''
+solution = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QLineEdit, QPushButton,
+                               QVBoxLayout, QWidget)
+
+def to_f(c):
+    return c * 9 / 5 + 32
+
+class Converter(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.box = QLineEdit()
+        self.button = QPushButton("Convert")
+        self.button.clicked.connect(self.convert)
+        self.result = QLabel("")
+        layout = QVBoxLayout(self)
+        for widget in (self.box, self.button, self.result):
+            layout.addWidget(widget)
+
+    def convert(self):
+        try:
+            c = float(self.box.text())
+        except ValueError:
+            self.result.setText("Not a number")
+            return
+        self.result.setText(f"{to_f(c)} F")
+
+app = QApplication([])
+window = Converter()
+window.show()
+app.exec()
+'''
+hints = ["self.button.clicked.connect(self.convert) goes in __init__.", "Use try: c = float(self.box.text()) and except ValueError:", "After showing Not a number, return, so the rest doesn't run."]
+[[lessons.exercise.tests]]
+code = 'assert to_f(25) == 77.0 and to_f(0) == 32.0'
+label = "to_f works on its own"
+[[lessons.exercise.tests]]
+code = '''
+w = Converter()
+w.box.setText("25")
+w.button.click()
+assert w.result.text() == "77.0 F", f"The label says {w.result.text()!r}"
+'''
+label = "Typing 25 shows 77.0 F"
+[[lessons.exercise.tests]]
+code = '''
+w = Converter()
+w.box.setText("warm")
+w.button.click()
+assert w.result.text() == "Not a number", f"The label says {w.result.text()!r}"
+'''
+label = "Typing a word shows Not a number"
+
+[[lessons]]
+id = "u19_style"
+title = "Colors and Styles"
+body = '''
+# Making it look good
+
+Qt uses **style sheets**, which look almost the same as the CSS used on websites:
+
+```python
+button.setStyleSheet("""
+    QPushButton {
+        background-color: #7aa2f7;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+    }
+""")
+```
+
+Read it as: **for every QPushButton, use these settings.** Each line is `name: value;`. Don't lose the semicolons!
+
+## The ones you'll change most
+
+- `color`: the **text** color
+- `background-color`: the color behind it
+- `font-size: 18px`: how big the text is
+- `font-weight: bold`: thick text
+- `padding: 10px`: space **inside** the edge
+- `margin: 10px`: space **outside** the edge
+- `border-radius: 8px`: rounder corners
+- `border: 1px solid gray`: an outline
+
+## What is #7aa2f7?
+
+A **hex color**. Three pairs: how much **red**, **green** and **blue**. `00` is none and `ff` is the most.
+
+- `#ff0000` red, `#00ff00` green, `#0000ff` blue
+- `#000000` black, `#ffffff` white
+- `#7aa2f7` is some red, more green and lots of blue: a soft blue
+
+In VS Code, CSS files show a little colored square. Click it to pick a color.
+
+## When you point at it
+
+```css
+QPushButton:hover { background-color: #5a82d7; }
+```
+
+`:hover` means "while the mouse is over it".
+
+> 💡 PyQuest's own colors are in `pyquest/theme.py`. Change `ACCENT`, double-click ⟦`run.bat`|`run.command`⟧, and the whole app changes.
+'''
+example = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+STYLE = """
+    QWidget { background-color: #1a1b26; }
+    QLabel { color: #c8d3f5; font-size: 22px; }
+    QPushButton {
+        background-color: #7aa2f7;
+        color: #16161e;
+        font-size: 16px;
+        font-weight: bold;
+        padding: 12px;
+        border-radius: 8px;
+    }
+    QPushButton:hover { background-color: #bb9af7; }
+"""
+
+app = QApplication([])
+window = QWidget()
+window.setWindowTitle("Looking good")
+window.setStyleSheet(STYLE)
+layout = QVBoxLayout(window)
+layout.addWidget(QLabel("These are PyQuest's colors"))
+layout.addWidget(QPushButton("Point at me"))
+window.resize(340, 150)
+window.show()
+app.exec()
+'''
+example_note = "Point at the button. Then make it green (#9ece6a), rounder (border-radius: 24px) and bigger."
+
+[lessons.quiz]
+question = "Which color is #ff0000?"
+choices = ["Bright red", "Bright green", "Bright blue", "Black"]
+answer = 0
+explain = "The pairs are red, green, blue. ff is the most red, and 00 is no green and no blue."
+
+[lessons.exercise]
+prompt = '''
+Change the styles:
+
+1. Buttons get the background `#9ece6a`
+2. Button corners get `border-radius: 12px`
+3. Labels are `24px` text
+4. Add a rule so a button turns `#e0af68` **when you point at it**
+'''
+starter = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+STYLE = """
+    QLabel { color: #c8d3f5; font-size: 14px; }
+    QPushButton {
+        background-color: #7aa2f7;
+        padding: 10px;
+    }
+"""
+
+def make_window():
+    window = QWidget()
+    window.setStyleSheet(STYLE)
+    layout = QVBoxLayout(window)
+    layout.addWidget(QLabel("Pick a color"))
+    layout.addWidget(QPushButton("Save"))
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+solution = '''
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+STYLE = """
+    QLabel { color: #c8d3f5; font-size: 24px; }
+    QPushButton {
+        background-color: #9ece6a;
+        padding: 10px;
+        border-radius: 12px;
+    }
+    QPushButton:hover { background-color: #e0af68; }
+"""
+
+def make_window():
+    window = QWidget()
+    window.setStyleSheet(STYLE)
+    layout = QVBoxLayout(window)
+    layout.addWidget(QLabel("Pick a color"))
+    layout.addWidget(QPushButton("Save"))
+    return window
+
+app = QApplication([])
+window = make_window()
+window.show()
+app.exec()
+'''
+hints = ["Each setting is name: value; and ends with a semicolon.", "The new rule starts with QPushButton:hover and goes after the QPushButton rule's closing }."]
+[[lessons.exercise.tests]]
+code = '''
+import re
+def rules():
+    found = {}
+    for name, body in re.findall(r"([\w:]+)\s*\{([^}]*)\}", STYLE):
+        settings = found.setdefault(name, {})
+        for part in body.split(";"):
+            if ":" in part:
+                key, value = part.split(":", 1)
+                settings[key.strip()] = value.strip().lower()
+    return found
+def setting(rule, *names):
+    r = rules().get(rule, {})
+    return next((r[n] for n in names if n in r), None)
+got = setting("QPushButton", "background-color", "background")
+assert got == "#9ece6a", f"The button's background is {got}"
+'''
+label = "Buttons are #9ece6a"
+[[lessons.exercise.tests]]
+code = 'assert setting("QPushButton", "border-radius") == "12px", "Add border-radius: 12px; inside QPushButton"'
+label = "Buttons have 12px corners"
+[[lessons.exercise.tests]]
+code = 'assert setting("QLabel", "font-size") == "24px", "Change the QLabel font-size"'
+label = "Labels are 24px"
+[[lessons.exercise.tests]]
+code = 'assert setting("QPushButton:hover", "background-color", "background") == "#e0af68", "Add a QPushButton:hover rule"'
+label = "Buttons change when you point at them"
+
+[[lessons]]
+id = "u19_html"
+title = "HTML: What's on the Page"
+body = '''
+# Web pages are text files
+
+**HTML** says what's on a web page. It's made of **tags**:
+
+```html
+<h1>My Page</h1>
+<p>Hello and welcome!</p>
+<button>Click me</button>
+```
+
+Most tags come in pairs: `<p>` opens, and `</p>` (with a slash) closes. What's between them is the content.
+
+## Tags you'll see all the time
+
+- `<h1>` to `<h6>`: headings, biggest to smallest
+- `<p>`: a paragraph
+- `<a href="...">`: a link
+- `<img src="..." alt="...">`: a picture (no closing tag)
+- `<ul>` and `<li>`: a list, and each item in it
+- `<button>` and `<input>`: just what they sound like
+- `<div>` and `<span>`: plain boxes for grouping things
+
+## Attributes: extra settings
+
+```html
+<a href="https://python.org">Learn Python</a>
+<p id="total" class="big">10</p>
+```
+
+- `href` is where a link goes, and `src` is which picture to show
+- `id` names **one** thing, so other code can find it
+- `class` labels things that should **look** the same
+
+## The shape of a page
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Name on the tab</title>
+</head>
+<body>
+  <h1>What people see</h1>
+</body>
+</html>
+```
+
+`<head>` holds settings. `<body>` holds what people see.
+
+> 💡 HTML doesn't crash. If something is wrong, the browser guesses, so mistakes just look odd. A missing closing tag is the usual cause.
+'''
+example = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>My first page</title>
+</head>
+<body>
+  <h1>Hello, web!</h1>
+  <p>I wrote this page <b>myself</b>.</p>
+  <ul>
+    <li>Python</li>
+    <li>HTML</li>
+  </ul>
+  <a href="https://www.python.org">Visit Python</a>
+</body>
+</html>
+'''
+example_edit = "index.html"
+example_note = "Click 🌐 Open in browser to see your page. Add a list item, change the heading, then open it again. (▶ Run uses Python to list the tags.)"
+
+[lessons.example_files]
+"main.py" = '''
+"""Reads index.html and lists the tags on the page."""
+
+from html.parser import HTMLParser
+
+class TagLister(HTMLParser):
+    def handle_starttag(self, tag, attrs):
+        print("Found a tag:", tag)
+
+TagLister().feed(open("index.html", encoding="utf-8").read())
+'''
+
+[lessons.quiz]
+question = "Which is a correct link?"
+choices = ["<a href=\"https://python.org\">Python</a>", "<link>https://python.org</link>", "<a>https://python.org<a>", "<href=\"https://python.org\">Python"]
+answer = 0
+explain = "A link uses the a tag, its address goes in href, and the closing tag has a slash: </a>."
+
+[lessons.exercise]
+prompt = '''
+Edit `index.html`:
+
+1. Change the heading to `Moon Café`
+2. Add a third list item, `Cake`, at the **end**
+3. Add a button **after** the list, with `id="order"` and the text `Order now`
+
+Click 🌐 to see it. Then check your answer.
+'''
+starter = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Café</title>
+</head>
+<body>
+  <h1>Sun Café</h1>
+  <ul>
+    <li>Tea</li>
+    <li>Coffee</li>
+  </ul>
+</body>
+</html>
+'''
+solution = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Café</title>
+</head>
+<body>
+  <h1>Moon Café</h1>
+  <ul>
+    <li>Tea</li>
+    <li>Coffee</li>
+    <li>Cake</li>
+  </ul>
+  <button id="order">Order now</button>
+</body>
+</html>
+'''
+hints = ["Copy the Coffee line, paste it below, and change the word.", "<button id=\"order\">Order now</button> goes after </ul>."]
+edit = "index.html"
+[[lessons.exercise.tests]]
+code = 'assert page.text_of("h1") == ["Moon Café"], f"The heading says {page.text_of("h1")}"'
+label = "The heading is Moon Café"
+[[lessons.exercise.tests]]
+code = 'assert page.text_of("li") == ["Tea", "Coffee", "Cake"], f"The list has {page.text_of("li")}"'
+label = "The list has Tea, Coffee, Cake"
+[[lessons.exercise.tests]]
+code = '''
+buttons = [i for i in page.items if i["tag"] == "button"]
+assert len(buttons) == 1 and buttons[0]["text"].strip() == "Order now", "Add one button that says Order now"
+assert buttons[0]["attrs"].get("id") == "order", 'Give the button id="order"'
+assert "ul" not in buttons[0]["inside"], "The button should be after </ul>, not inside the list"
+last_item = max(n for n, i in enumerate(page.items) if i["tag"] == "li")
+assert page.items.index(buttons[0]) > last_item, "The button should come after the list"
+'''
+label = "There's an Order now button after the list"
+[lessons.exercise.files]
+"main.py" = '''
+"""Reads index.html and lists what's on the page."""
+
+from html.parser import HTMLParser
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.items = []
+        self.open = []
+
+    def handle_starttag(self, tag, attrs):
+        inside = [item["tag"] for item in self.open]
+        item = {"tag": tag, "attrs": dict(attrs), "text": "", "inside": inside}
+        self.items.append(item)
+        if tag not in ("meta", "img", "input", "br", "link"):
+            self.open.append(item)
+
+    def handle_data(self, data):
+        if self.open:
+            self.open[-1]["text"] += data
+
+    def handle_endtag(self, tag):
+        if any(item["tag"] == tag for item in self.open):
+            while self.open.pop()["tag"] != tag:
+                pass
+
+    def text_of(self, tag):
+        return [i["text"].strip() for i in self.items if i["tag"] == tag]
+
+page = Page()
+page.feed(open("index.html", encoding="utf-8").read())
+for item in page.items:
+    if item["text"].strip():
+        print(item["tag"], "->", item["text"].strip())
+'''
+
+[[lessons]]
+id = "u19_css"
+title = "CSS: How It Looks"
+body = '''
+# The paint and furniture
+
+**CSS** says how a web page looks. You already know it: Qt style sheets copied the idea.
+
+```css
+h1 {
+  color: #7aa2f7;
+  font-size: 32px;
+}
+```
+
+**For every `h1`, use these settings.**
+
+## Choosing what to style
+
+- `h1 { }`: every `<h1>` tag
+- `.big { }`: everything with `class="big"` (a **dot** means class)
+- `#total { }`: the one thing with `id="total"` (a **#** means id)
+- `button:hover { }`: a button while you point at it
+
+## The box around everything
+
+Every element is a box: the content, then **padding**, then the **border**, then **margin** outside.
+
+```css
+.card {
+  padding: 16px;             /* space inside */
+  border: 1px solid gray;    /* the edge */
+  margin: 10px;              /* space outside */
+}
+```
+
+## Side by side
+
+```css
+.row { display: flex; gap: 12px; }
+```
+
+`display: flex` puts the things inside next to each other. It's like `QHBoxLayout`.
+
+## Which rule wins?
+
+If two rules disagree, the **more exact** one wins: `#id` beats `.class`, which beats a plain tag. If it's a tie, the **later** one wins. That's why your change sometimes seems to do nothing!
+
+## Try it on any website
+
+In Chrome or Edge, right-click something and choose **Inspect**. You can change its CSS right there. Refresh the page, and your changes are gone. It's a safe way to experiment.
+'''
+example = '''
+body {
+  background: #1a1b26;
+  color: #c8d3f5;
+  font-family: sans-serif;
+  padding: 24px;
+}
+
+h1 { color: #7aa2f7; }
+
+.row { display: flex; gap: 12px; }
+
+.card {
+  background: #2a2e45;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.card:hover { background: #3d59a1; }
+'''
+example_edit = "style.css"
+example_note = "Open it in the browser and point at the cards. Then change a color, the gap, or delete display: flex and open it again."
+
+[lessons.example_files]
+"main.py" = '''
+import re
+css = open("style.css", encoding="utf-8").read()
+print("Rules in style.css:")
+for name in re.findall(r"([^{}]+)\{", css):
+    print(" -", name.strip())
+'''
+"index.html" = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cards</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>My cards</h1>
+  <div class="row">
+    <div class="card">Python</div>
+    <div class="card">HTML</div>
+    <div class="card">CSS</div>
+  </div>
+</body>
+</html>
+'''
+
+[lessons.quiz]
+question = "In CSS, what does .warning { color: red; } change?"
+choices = ["Everything with class=\"warning\"", "The one thing with id=\"warning\"", "Every <warning> tag", "The whole page"]
+answer = 0
+explain = "A dot means class. A # would mean id."
+
+[lessons.exercise]
+prompt = '''
+Edit `style.css`. Look at `index.html` to see the names.
+
+1. The heading's text is `#9ece6a`
+2. Things with the class `card` get `padding: 20px`
+3. The thing with the id `total` is `bold` (use `font-weight`)
+4. Put the cards side by side: give the class `row` a `display` of `flex`
+'''
+starter = '''
+h1 {
+  color: #7aa2f7;
+}
+
+.card {
+  background: #2a2e45;
+  padding: 4px;
+}
+'''
+solution = '''
+h1 {
+  color: #9ece6a;
+}
+
+.card {
+  background: #2a2e45;
+  padding: 20px;
+}
+
+#total {
+  font-weight: bold;
+}
+
+.row {
+  display: flex;
+}
+'''
+hints = ["A class needs a dot, and an id needs a #.", "#total { font-weight: bold; }", ".row { display: flex; }"]
+edit = "style.css"
+[[lessons.exercise.tests]]
+code = 'assert get("h1", "color") == "#9ece6a", f"h1 color is {get("h1", "color")}"'
+label = "The heading is #9ece6a"
+[[lessons.exercise.tests]]
+code = 'assert get(".card", "padding") == "20px", f".card padding is {get(".card", "padding")}"'
+label = "Cards have 20px padding"
+[[lessons.exercise.tests]]
+code = 'assert get("#total", "font-weight") in ("bold", "700"), "Add a rule for #total"'
+label = "The total is bold"
+[[lessons.exercise.tests]]
+code = 'assert get(".row", "display") == "flex", "Add a rule for .row"'
+label = "The cards are side by side"
+[lessons.exercise.files]
+"index.html" = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="background:#1a1b26; color:#c8d3f5; font-family:sans-serif">
+  <h1>Your order</h1>
+  <div class="row">
+    <div class="card">Tea</div>
+    <div class="card">Cake</div>
+  </div>
+  <p id="total">Total: 7</p>
+</body>
+</html>
+'''
+"main.py" = '''
+"""Reads style.css and lists its settings."""
+
+import re
+
+css = open("style.css", encoding="utf-8").read()
+css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+rules = {}
+for name, body in re.findall(r"([^{}]+)\{([^}]*)\}", css):
+    settings = rules.setdefault(name.strip(), {})
+    for part in body.split(";"):
+        if ":" in part:
+            key, value = part.split(":", 1)
+            settings[key.strip()] = value.strip().lower()
+
+def get(rule, name):
+    return rules.get(rule, {}).get(name)
+
+for name, settings in rules.items():
+    print(name, settings)
+'''
+
+[[lessons]]
+id = "u19_js"
+title = "JavaScript for Python Readers"
+body = '''
+# Same ideas, different spelling
+
+**JavaScript** runs in the browser and makes pages respond. You already know the ideas. Compare:
+
+```python
+def greet(name):
+    if name == "":
+        return "Hi, stranger"
+    return f"Hi, {name}"
+
+total = 0
+for price in [2, 5]:
+    total += price
+print(total)
+```
+
+```js
+function greet(name) {
+  if (name === "") {
+    return "Hi, stranger";
+  }
+  return `Hi, ${name}`;
+}
+
+let total = 0;
+for (const price of [2, 5]) {
+  total += price;
+}
+console.log(total);
+```
+
+## Spot the differences
+
+- `function` instead of `def`
+- **Curly braces** `{ }` mark blocks, not indentation
+- Lines end with `;`
+- `let` makes a variable, and `const` makes one that can't be replaced
+- `===` is Python's `==`
+- `&&` is and, `||` is or, `!` is not
+- `true`, `false` and `null` are True, False and None
+- `//` starts a comment
+- Backticks with `${name}` work like an f-string
+- `(x) => x * 2` is a lambda
+- `console.log` is print. To see it, right-click the page in Chrome or Edge, choose **Inspect**, then **Console**
+
+## Reacting to clicks
+
+```js
+const button = document.getElementById("add");
+button.addEventListener("click", addOne);
+```
+
+That's `button.clicked.connect(add_one)`! Find the button by its `id`, then say what to run. No brackets after `addOne`, for the same reason.
+
+## Changing the page
+
+```js
+document.getElementById("total").textContent = "10";
+```
+
+It's like `label.setText("10")`.
+
+> 💡 PyQuest can't run JavaScript. The 🌐 button runs your page in a real browser, and ✔ Check reads your code as text.
+'''
+example = '''
+let count = 0;
+
+function addOne() {
+  count += 1;
+  document.getElementById("total").textContent = `Clicks: ${count}`;
+}
+
+document.getElementById("add").addEventListener("click", addOne);
+'''
+example_edit = "app.js"
+example_note = "Open it in the browser and click. Then make each click add 5, and change the words Clicks to Points."
+
+[lessons.example_files]
+"main.py" = '''
+import re
+js = open("app.js", encoding="utf-8").read()
+print("Functions in app.js:", re.findall(r"function\s+(\w+)", js))
+print("Click 'Open in browser' to run it for real.")
+'''
+"index.html" = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Clicker</title>
+</head>
+<body style="background:#1a1b26; color:#c8d3f5; font-family:sans-serif; padding:24px">
+  <h1 id="total">Clicks: 0</h1>
+  <button id="add">Add</button>
+  <script src="app.js"></script>
+</body>
+</html>
+'''
+
+[lessons.quiz]
+question = "What is this JavaScript in Python?"
+code = '''
+if (age >= 18 && !banned) {
+  console.log("Welcome");
+}
+'''
+choices = ["if age >= 18 and not banned: print(\"Welcome\")", "if age >= 18 or banned: print(\"Welcome\")", "while age >= 18: print(\"Welcome\")", "if age >= 18 and banned: return \"Welcome\""]
+answer = 0
+explain = "&& is and, ! is not, the braces mark the block, and console.log is print."
+
+[lessons.exercise]
+prompt = '''
+Edit `app.js`, then try it in the browser:
+
+1. Each click should add **10** points, not 1
+2. The message should say `Points:` instead of `Score:`
+3. The **Reset** button (its id is `reset`) does nothing. Connect it to the `reset` function
+'''
+starter = '''
+let score = 0;
+
+function show() {
+  document.getElementById("score").textContent = `Score: ${score}`;
+}
+
+function addPoints() {
+  score += 1;
+  show();
+}
+
+function reset() {
+  score = 0;
+  show();
+}
+
+document.getElementById("add").addEventListener("click", addPoints);
+show();
+'''
+solution = '''
+let score = 0;
+
+function show() {
+  document.getElementById("score").textContent = `Points: ${score}`;
+}
+
+function addPoints() {
+  score += 10;
+  show();
+}
+
+function reset() {
+  score = 0;
+  show();
+}
+
+document.getElementById("add").addEventListener("click", addPoints);
+document.getElementById("reset").addEventListener("click", reset);
+show();
+'''
+hints = ["Change only what's inside the backticks for the message, and leave ${score} alone.", "Copy the addEventListener line and change both names.", "document.getElementById(\"reset\").addEventListener(\"click\", reset);"]
+edit = "app.js"
+[[lessons.exercise.tests]]
+code = 'assert re.search(r"score\s*(\+=\s*10|=\s*score\s*\+\s*10)\b", js), "addPoints should add 10"'
+label = "Each click adds 10"
+[[lessons.exercise.tests]]
+code = 'assert re.search(r"Points:\s", js) and "Score:" not in js and "${score}" in js or re.search(r"[\"\x27]Points: [\"\x27]\s*\+\s*score", js), "The message should be Points: and then the score"'
+label = "The message says Points:"
+[[lessons.exercise.tests]]
+code = '''
+finds_it = re.search(r"""getElementById\(\s*["'`]reset["'`]\s*\)|querySelector\(\s*["'`]#reset["'`]\s*\)""", js)
+assert finds_it, 'Find the button with id "reset"'
+handlers = re.findall(r"""addEventListener\(\s*["'`]click["'`]\s*,\s*(.+?)\)\s*;?\s*$""", js, re.M)
+handlers += re.findall(r"""onclick\s*=\s*(.+?);?\s*$""", js, re.M)
+mine = [h.strip() for h in handlers if "reset" in h]
+assert mine, "Add a click listener that runs reset"
+handler = mine[0]
+assert handler != "reset()", "Use reset without brackets, or it runs straight away"
+'''
+label = "The Reset button is connected"
+[[lessons.exercise.tests]]
+code = 'assert js.count("{") == js.count("}") and js.count("(") == js.count(")"), "Every { and ( needs a partner"'
+label = "Brackets all have partners"
+[lessons.exercise.files]
+"index.html" = '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Points</title>
+</head>
+<body style="background:#1a1b26; color:#c8d3f5; font-family:sans-serif; padding:24px">
+  <h1 id="score"></h1>
+  <button id="add">Add</button>
+  <button id="reset">Reset</button>
+  <script src="app.js"></script>
+</body>
+</html>
+'''
+"main.py" = '''
+"""Reads app.js as text. Your browser is what really runs it."""
+
+import re
+
+js = open("app.js", encoding="utf-8").read()
+js = re.sub(r"//[^\n]*", "", js)     # ignore comments
+print("Functions:", re.findall(r"function\s+(\w+)", js))
+print("Click 'Open in browser' to try it.")
+'''
+
+[[lessons]]
+id = "u19_job_ui"
+title = "Job 3: Fix a Window App"
+body = '''
+# A real app, two files
+
+The last job: a small app with its **logic in one file** and its **window in another**. That's how most good apps are laid out.
+
+## How to find your way around a UI file
+
+1. **`__init__`** builds the window. Read it like a shopping list: which widgets are there?
+2. **`connect` lines** are the wiring: click → function
+3. **The other methods** are what happens on each click
+4. **The imports** tell you where the logic lives
+
+## Looks or logic?
+
+- The wrong **words, color or place**: the window file
+- The wrong **number or answer**: the logic file
+- **Nothing happens** on click: look at the `connect` line, then look for a traceback
+
+## Where is this in PyQuest?
+
+The **✔ Check my answer** button is in `pyquest/screens/learn.py`. Search for its words and you'll find:
+
+```python
+self.check_btn = button("✔  Check my answer", "Primary", self.check)
+```
+
+The words, the style and the function to run, all on one line. Now find `def check` and you're reading the real code behind a button you've clicked all along.
+
+> 💡 You now know enough to open most small Python apps, find the right line, and change it. And when the job is too big, you can tell Claude exactly where and what.
+'''
+example = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QWidget
+from logic import next_greeting
+
+class Greeter(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Greeter")
+        self.label = QLabel("Press the button")
+        button = QPushButton("Next")
+        button.clicked.connect(self.show_next)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(button)
+        self.number = 0
+
+    def show_next(self):
+        self.label.setText(next_greeting(self.number))
+        self.number += 1
+
+app = QApplication([])
+window = Greeter()
+window.resize(280, 120)
+window.show()
+app.exec()
+'''
+example_note = "The window is in main.py, and the words come from logic.py. Click Next several times. What does % len(GREETINGS) do?"
+
+[lessons.example_files]
+"logic.py" = '''
+GREETINGS = ["Hello", "Bonjour", "Hola", "Ciao"]
+
+def next_greeting(number):
+    return GREETINGS[number % len(GREETINGS)]
+'''
+
+[lessons.quiz]
+question = "An app's Total is always too high by exactly one item. Its window looks fine. Where do you look?"
+choices = ["The logic file, because the answer is wrong", "The style sheet", "The layout", "The window title"]
+answer = 0
+explain = "A wrong answer comes from the logic. The window only shows what it's given."
+
+[lessons.exercise]
+prompt = '''
+**The reports:**
+
+1. "The **Clear** button does nothing"
+2. "The title says *Shoping list*"
+3. "After I add something, the box should be **empty** again"
+4. "Pressing **Add** with nothing typed shouldn't add a blank line"
+
+`logic.py` is fine. Fix `window.py`.
+'''
+starter = '''
+"""The shopping list window."""
+
+from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from logic import ShoppingList
+
+class ShoppingWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Shoping list")
+        self.items = ShoppingList()
+        self.box = QLineEdit()
+        self.add_button = QPushButton("Add")
+        self.clear_button = QPushButton("Clear")
+        self.label = QLabel("Nothing yet")
+        layout = QVBoxLayout(self)
+        for widget in (self.box, self.add_button, self.clear_button, self.label):
+            layout.addWidget(widget)
+        self.add_button.clicked.connect(self.add_item)
+
+    def add_item(self):
+        self.items.add(self.box.text())
+        self.refresh()
+
+    def clear_items(self):
+        self.items.clear()
+        self.refresh()
+
+    def refresh(self):
+        self.label.setText(self.items.as_text())
+'''
+solution = '''
+"""The shopping list window."""
+
+from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from logic import ShoppingList
+
+class ShoppingWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Shopping list")
+        self.items = ShoppingList()
+        self.box = QLineEdit()
+        self.add_button = QPushButton("Add")
+        self.clear_button = QPushButton("Clear")
+        self.label = QLabel("Nothing yet")
+        layout = QVBoxLayout(self)
+        for widget in (self.box, self.add_button, self.clear_button, self.label):
+            layout.addWidget(widget)
+        self.add_button.clicked.connect(self.add_item)
+        self.clear_button.clicked.connect(self.clear_items)
+
+    def add_item(self):
+        text = self.box.text().strip()
+        if not text:
+            return
+        self.items.add(text)
+        self.box.clear()
+        self.refresh()
+
+    def clear_items(self):
+        self.items.clear()
+        self.refresh()
+
+    def refresh(self):
+        self.label.setText(self.items.as_text())
+'''
+hints = ["There's already a clear_items method. It just isn't connected to anything.", "self.box.clear() empties the box.", "At the start of add_item: if not self.box.text().strip(): return"]
+edit = "window.py"
+[[lessons.exercise.tests]]
+code = '''
+from window import ShoppingWindow
+def typed(*words):
+    w = ShoppingWindow()
+    for word in words:
+        w.box.setText(word)
+        w.add_button.click()
+    return w
+assert ShoppingWindow().windowTitle() == "Shopping list", f"The title is {ShoppingWindow().windowTitle()!r}"
+'''
+label = "The title is spelled right"
+[[lessons.exercise.tests]]
+code = '''
+w = typed("milk", "eggs")
+assert w.label.text() == "milk, eggs", f"The label says {w.label.text()!r}"
+w.clear_button.click()
+assert w.label.text() == "Nothing yet", "Clear should empty the list"
+'''
+label = "Clear works"
+[[lessons.exercise.tests]]
+code = '''
+w = typed("milk")
+assert w.box.text() == "", "The box should be empty after adding"
+'''
+label = "The box empties after adding"
+[[lessons.exercise.tests]]
+code = '''
+w = typed("milk", "", "   ")
+assert w.label.text() == "milk", f"The label says {w.label.text()!r}"
+'''
+label = "Blank items aren't added"
+[lessons.exercise.files]
+"main.py" = '''
+"""Starts the app."""
+
+from PySide6.QtWidgets import QApplication
+from window import ShoppingWindow
+
+app = QApplication([])
+window = ShoppingWindow()
+window.resize(300, 200)
+window.show()
+app.exec()
+'''
+"logic.py" = '''
+"""What the app does. Nothing about windows in here."""
+
+class ShoppingList:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+    def clear(self):
+        self.items = []
+
+    def as_text(self):
+        if not self.items:
+            return "Nothing yet"
+        return ", ".join(self.items)
+'''

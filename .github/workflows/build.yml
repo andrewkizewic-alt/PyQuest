@@ -1,0 +1,138 @@
+# Tests and builds PyQuest for Windows and Mac on GitHub's computers.
+# It only runs when you start it: Actions tab > Build PyQuest > Run workflow.
+name: Build PyQuest
+
+on:
+  workflow_dispatch:
+    inputs:
+      intel_mac:
+        description: "Also build for older Intel Macs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements-build.txt
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Build the app
+        run: python build_exe.py
+      - name: Check the finished app
+        run: python tools/check_frozen.py dist/PyQuest/PyQuest.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PyQuest-Windows
+          path: dist/PyQuest
+          if-no-files-found: error
+          retention-days: 7
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.intel_mac && '[{"os":"macos-15","chip":"AppleSilicon"},{"os":"macos-15-intel","chip":"Intel"}]' || '[{"os":"macos-15","chip":"AppleSilicon"}]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+      HAS_NOTARY: ${{ secrets.NOTARY_KEY_P8 != '' }}
+      APP_EXE: dist/PyQuest.app/Contents/MacOS/PyQuest
+      ZIP: PyQuest-Mac-${{ matrix.chip }}.zip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install -r requirements-build.txt
+      - name: Run the tests
+        run: python -m pytest -q
+
+      - name: Take pictures of the app
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python tools/screenshots.py shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.chip }}
+          path: shots
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Load the signing certificate
+        if: env.HAS_CERT == 'true'
+        env:
+          CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/pyquest.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          printf '%s' "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application/ {print $2; exit}')"
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::That isn't a 'Developer ID Application' certificate, or its private key is missing."
+            exit 1
+          fi
+          echo "PYQUEST_SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+
+      - name: Build the app
+        run: python build_exe.py
+      - name: Check the signature
+        if: env.HAS_CERT == 'true'
+        run: codesign --verify --strict --verbose=2 dist/PyQuest.app
+      - name: Check the finished app
+        run: python tools/check_frozen.py "$APP_EXE"
+      - name: Zip it
+        run: ditto -c -k --keepParent dist/PyQuest.app "$ZIP"
+
+      - name: Send it to Apple to be scanned (notarize)
+        if: env.HAS_CERT == 'true' && env.HAS_NOTARY == 'true'
+        env:
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/notary.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s' "$NOTARY_KEY_P8" > "$KEY"
+          AUTH=(--key "$KEY" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID")
+          xcrun notarytool submit "$ZIP" "${AUTH[@]}" --wait --timeout 30m --output-format json | tee result.json
+          STATUS="$(python -c 'import json; print(json.load(open("result.json"))["status"])')"
+          if [ "$STATUS" != "Accepted" ]; then
+            ID="$(python -c 'import json; print(json.load(open("result.json"))["id"])')"
+            xcrun notarytool log "$ID" "${AUTH[@]}"
+            exit 1
+          fi
+          xcrun stapler staple dist/PyQuest.app
+          rm "$ZIP"
+          ditto -c -k --keepParent dist/PyQuest.app "$ZIP"
+          spctl --assess --type execute --verbose=2 dist/PyQuest.app
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PyQuest-Mac-${{ matrix.chip }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Remove the signing certificate
+        if: always() && env.HAS_CERT == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/pyquest.keychain-db" || true

@@ -1,0 +1,1216 @@
+id = "whole_projects"
+number = 18
+title = "Whole Projects"
+icon = "🗃️"
+description = "Real programs are spread over many files. Follow the trail between them, set a project up, use the debugger, and take on realistic fix-it jobs. The last lesson tours the code of PyQuest itself."
+
+[[lessons]]
+id = "u18_files"
+title = "Programs in Many Files"
+body = '''
+# Splitting a program up
+
+A big program is split into several `.py` files. Each file can borrow from another with `import`:
+
+```
+my_shop/
+    main.py        starts the program
+    prices.py      works out prices
+    messages.py    all the words people see
+```
+
+Inside `main.py`:
+
+```python
+import prices                      # borrow the whole file
+from messages import welcome       # borrow one name from it
+
+print(welcome("Sam"))
+print(prices.with_tax(10))
+```
+
+- `import prices`: then write `prices.` in front of everything you use
+- `from messages import welcome`: then use `welcome` on its own
+
+The file is `prices.py`, but you import `prices`. No `.py`!
+
+## Where did this name come from?
+
+When you see a name you don't know:
+
+1. **Is it made in this file?** Look for `def`, `class` or `=`
+2. **Is it in the imports at the top?** Then it lives in that file
+3. **Neither?** It's probably built into Python, like `len`
+
+Or put the cursor on it and press **F12**. VS Code takes you there.
+
+## Dots mean folders
+
+`from shop.tools.money import to_text` means: in the folder `shop`, in its folder `tools`, open `money.py` and take `to_text`.
+
+> 💡 In PyQuest, lessons with several files show a tab for each one. ✏️ is the file you change. 📄 files are just for reading.
+'''
+example = '''
+import prices
+from messages import welcome
+
+print(welcome("Sam"))
+print("Tea:", prices.with_tax(2))
+print("Cake:", prices.with_tax(5))
+print("Tax rate used:", prices.TAX)
+'''
+example_note = "This program has 3 files. Click the 📄 tabs to read the other two, then run it."
+
+[lessons.example_files]
+"prices.py" = '''
+"""Works out prices."""
+
+TAX = 0.2
+
+def with_tax(price):
+    return price * (1 + TAX)
+'''
+"messages.py" = '''
+"""All the words people see."""
+
+def welcome(name):
+    return f"Welcome, {name}!"
+'''
+
+[lessons.quiz]
+question = "main.py says: from helpers import clean. Where is the code for clean?"
+choices = ["In helpers.py", "In clean.py", "In main.py, further down", "It's built into Python"]
+answer = 0
+explain = "from helpers import clean means: open helpers.py and take the thing called clean."
+
+[lessons.exercise]
+prompt = '''
+Open the two 📄 tabs and see what's there. Then finish `main.py` so it uses them.
+
+**Don't** copy their code. Import it!
+
+```
+*** Team Red ***
+Average: 80.0
+```
+'''
+starter = '''
+# import what you need from stats.py and display.py
+
+scores = [70, 80, 90]
+
+'''
+solution = '''
+import stats
+from display import banner
+
+scores = [70, 80, 90]
+print(banner("Team Red"))
+print("Average:", stats.average(scores))
+'''
+hints = ["stats.py has average(numbers). display.py has banner(text).", "from stats import average and from display import banner", "print(banner(\"Team Red\")) and then print(\"Average:\", average(scores))"]
+expected_output = '''
+*** Team Red ***
+Average: 80.0
+'''
+must_use = [{ text = '(import\s+stats|from\s+stats\s+import)', why = "Imports from stats.py", regex = true }, { text = '(import\s+display|from\s+display\s+import)', why = "Imports from display.py", regex = true }]
+[lessons.exercise.files]
+"stats.py" = '''
+"""Number helpers."""
+
+def average(numbers):
+    """Return the average of a list of numbers."""
+    return sum(numbers) / len(numbers)
+'''
+"display.py" = '''
+"""Text helpers."""
+
+def banner(text):
+    """Return the text with stars around it."""
+    return f"*** {text} ***"
+'''
+
+[[lessons]]
+id = "u18_trail"
+title = "Following an Error Across Files"
+body = '''
+# The traceback tells the whole story
+
+```
+Traceback (most recent call last):
+  File "main.py", line 6, in <module>
+    print(report(orders))
+  File "reports.py", line 5, in report
+    total += line_total(order)
+  File "pricing.py", line 2, in line_total
+    return order["price"] * order["qty"]
+KeyError: 'qty'
+```
+
+Read it from the **bottom up**:
+
+1. **What:** there's no key called `"qty"`
+2. **Where:** `pricing.py`, line 2
+3. **How we got there:** `main.py` called `report`, which called `line_total`
+
+## The crash is often not the cause
+
+`pricing.py` is where it **crashed**. But is it where the **mistake** is? Perhaps the order was made without a `"qty"`, back in `main.py`.
+
+Ask: **is this line wrong, or was it given bad data?** If it was given bad data, go one step up and ask again.
+
+## Code that isn't yours
+
+Tracebacks often include lines like this:
+
+```
+  File "C:\...\site-packages\requests\api.py", line 59, in request
+```
+
+`site-packages` holds packages you installed. The bug is almost never there. **Find the last line from *your* project** and start with that.
+
+> 💡 In VS Code's terminal, **Ctrl+click** a file name in a traceback to jump straight to that line.
+'''
+example = '''
+from reports import report
+
+orders = [
+    {"name": "tea", "price": 2, "qty": 3},
+    {"name": "cake", "price": 5},
+]
+print(report(orders))
+'''
+example_note = "This crashes with an error in pricing.py. Follow the traceback back up. The best fix is here in main.py: what's missing?"
+
+[lessons.example_files]
+"reports.py" = '''
+from pricing import line_total
+
+def report(orders):
+    total = 0
+    for order in orders:
+        total += line_total(order)
+    return f"Total: {total}"
+'''
+"pricing.py" = '''
+def line_total(order):
+    return order["price"] * order["qty"]
+'''
+
+[lessons.quiz]
+question = "A traceback ends inside site-packages. Where should you look first?"
+choices = ["The last line in the traceback that's from your own project", "The site-packages file, to fix the bug there", "The very first line of main.py", "The requirements.txt file"]
+answer = 0
+explain = "Installed packages are well tested. Most likely your code handed one something it couldn't use, so start at your own last line."
+
+[lessons.exercise]
+prompt = '''
+Running `main.py` crashes. The traceback points at `convert.py`, but the mistake is in **`loader.py`**, the file you can edit.
+
+Click ▶ Run and follow the trail. Then fix `loader.py` so it prints:
+
+```
+Total weight: 6.5
+```
+'''
+starter = '''
+"""Turns lines of text into a list of weights."""
+
+def load(text):
+    weights = []
+    for line in text.split(","):
+        name, weight = line.split(":")
+        weights.append(name)
+    return weights
+'''
+solution = '''
+"""Turns lines of text into a list of weights."""
+
+def load(text):
+    weights = []
+    for line in text.split(","):
+        name, weight = line.split(":")
+        weights.append(weight)
+    return weights
+'''
+hints = ["convert.py tries to turn each item into a number. What is it being given?", "load() is meant to collect weights. Look at what it appends."]
+edit = "loader.py"
+expected_output = "Total weight: 6.5"
+[[lessons.exercise.tests]]
+code = '''
+import loader
+assert loader.load("a:1,b:2") == ["1", "2"], f"got {loader.load('a:1,b:2')}"
+'''
+label = "load() returns the weights"
+[lessons.exercise.files]
+"main.py" = '''
+from loader import load
+from convert import to_numbers
+
+text = "apples:1.5,flour:2,rice:3"
+weights = to_numbers(load(text))
+print("Total weight:", sum(weights))
+'''
+"convert.py" = '''
+def to_numbers(items):
+    numbers = []
+    for item in items:
+        numbers.append(float(item))
+    return numbers
+'''
+
+[[lessons]]
+id = "u18_packages"
+title = "Packages, pip and venv"
+body = '''
+# Getting a project to run
+
+You've downloaded a project and it says:
+
+```
+ModuleNotFoundError: No module named 'requests'
+```
+
+It needs a **package**: code other people wrote and shared. Python's tool for installing packages is called **pip**.
+
+## The usual steps
+
+Type these in VS Code's terminal, in the project folder:
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
+```
+
+1. Make a **virtual environment**: a private box for this project's packages
+2. Install everything listed in `requirements.txt` into that box
+3. Run it with the box's own Python (the README says which file to run)
+
+Steps 1 and 2 are needed only once.
+
+Many guides add an "activate" step instead, so you can type just `python`. It does the same job.
+
+## requirements.txt
+
+```
+requests==2.32.3
+PySide6>=6.7
+rich
+```
+
+`==` means exactly this version, `>=` means this one or newer, and nothing means any version.
+
+## It's installed, but VS Code can't find it?
+
+You probably have more than one Python. Press **Ctrl+Shift+P**, choose **Python: Select Interpreter**, and pick the one with `.venv` in its name.
+
+## Three reasons for ModuleNotFoundError
+
+- **It isn't installed**: install it with pip
+- **The wrong Python is running**: pick the interpreter
+- **It's your own file**: check the spelling, and that you're in the right folder
+
+> ⚠️ Anyone can publish a package. Check the spelling before you install one, and don't install something just because an AI mentioned it. AIs sometimes invent names.
+'''
+example = '''
+def read_requirements(text):
+    """Return a list of (package, rule) pairs."""
+    found = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        for mark in ("==", ">="):
+            if mark in line:
+                name, version = line.split(mark)
+                found.append((name, mark + version))
+                break
+        else:
+            found.append((line, "any version"))
+    return found
+
+text = """
+# what this project needs
+requests==2.32.3
+PySide6>=6.7
+rich
+"""
+for name, rule in read_requirements(text):
+    print(f"{name}: {rule}")
+'''
+example_note = "The else lined up with a for runs only if the loop never hit break. Add a line to text and run it."
+
+[lessons.quiz]
+question = "pip says a package is installed, but VS Code's Run button says ModuleNotFoundError. What's the most likely reason?"
+choices = ["VS Code is using a different Python from the one you installed into", "The package is broken", "You need to restart your computer", "The file must be renamed to main.py"]
+answer = 0
+explain = "Each Python has its own packages. Use Python: Select Interpreter to pick the one where you installed it."
+
+[lessons.exercise]
+prompt = '''
+This project's imports are broken in **two** places. Look at the 📄 files to see the real names, then fix `main.py`.
+
+```
+Level 3
+Coins: 50
+```
+'''
+starter = '''
+from game_state import load_level
+import walet
+
+print("Level", load_level())
+print("Coins:", walet.coins())
+'''
+solution = '''
+from game_state import get_level
+import wallet
+
+print("Level", get_level())
+print("Coins:", wallet.coins())
+'''
+hints = ["ModuleNotFoundError means the file name is wrong. ImportError means the file is right but the name inside it isn't.", "The file is wallet.py (two l's), and game_state.py has get_level.", "Change the names where they're used too, not only in the imports."]
+expected_output = '''
+Level 3
+Coins: 50
+'''
+[[lessons.exercise.tests]]
+code = 'assert wallet.coins() == 50 and get_level() == 3, "Import and use the real names"'
+label = "Uses wallet and get_level"
+[lessons.exercise.files]
+"game_state.py" = '''
+def get_level():
+    return 3
+'''
+"wallet.py" = '''
+def coins():
+    return 50
+'''
+
+[[lessons]]
+id = "u18_config"
+title = "Settings, Paths and Secrets"
+body = '''
+# Settings that aren't in the code
+
+Many programs keep settings in their own file, so you can change them without touching the code. **Edit that file first** if there is one:
+
+```json
+{
+  "theme": "dark",
+  "font_size": 12,
+  "show_tips": true
+}
+```
+
+JSON is fussier than Python:
+
+- **Double quotes only** around text
+- `true`, `false` and `null` (not `True`, `False`, `None`)
+- **No comma after the last item**
+- No comments
+
+## Reading settings
+
+```python
+import json
+from pathlib import Path
+
+settings = json.loads(Path("settings.json").read_text(encoding="utf-8"))
+size = settings.get("font_size", 12)     # 12 if it's missing
+```
+
+## Paths: where is that file?
+
+```python
+from pathlib import Path
+
+HERE = Path(__file__).parent          # the folder this code is in
+data_file = HERE / "data" / "scores.json"
+```
+
+With `Path`, the `/` joins folder names. `__file__` is the current code file, so `HERE` works no matter where you run it from.
+
+**FileNotFoundError?** Print the full path with `print(data_file.resolve())` and check whether it's really there.
+
+On Windows, write `r"C:\Users\me"` with an `r`, or use `/`. Otherwise `\n` inside a path turns into a new line!
+
+## Secrets
+
+Passwords and API keys must **never** be typed into the code. They come from outside it:
+
+```python
+import os
+key = os.environ.get("API_KEY")
+```
+
+`os.environ` holds **environment variables**: values your computer passes to a program. A `.env` file is a common place to keep them.
+
+> ⚠️ Never upload a `.env` file or paste a key into a chat. If you do by accident, cancel that key and make a new one.
+'''
+example = '''
+import json
+import os
+from pathlib import Path
+
+settings = json.loads(Path("settings.json").read_text(encoding="utf-8"))
+print("Theme:", settings["theme"])
+print("Font size:", settings.get("font_size", 12))
+print("Sound:", settings.get("sound", "not set, so using on"))
+
+key = os.environ.get("PYQUEST_DEMO_KEY")
+print("Key found?", key is not None)
+print("Running in a folder called:", Path.cwd().name)
+'''
+example_note = "Click the settings.json tab to see the file it reads. Which setting isn't in there?"
+
+[lessons.example_files]
+"settings.json" = '''
+{
+  "theme": "dark",
+  "font_size": 14
+}
+'''
+
+[lessons.quiz]
+question = "Which of these is a valid settings.json?"
+choices = ["{\"sound\": true, \"volume\": 5}", "{\"sound\": True, \"volume\": 5}", "{'sound': true, 'volume': 5}", "{\"sound\": true, \"volume\": 5,}"]
+answer = 0
+explain = "JSON needs double quotes, lowercase true, and no comma after the last item."
+
+[lessons.exercise]
+prompt = '''
+Finish `load_settings(path)`. It should return a dictionary that:
+
+- starts with everything in `DEFAULTS`
+- has any values from the file **replace** the defaults
+- is just the defaults if the file **doesn't exist** (no crash!)
+
+`DEFAULTS` itself must not change.
+
+```
+dark 12 True
+```
+'''
+starter = '''
+import json
+from pathlib import Path
+
+DEFAULTS = {"theme": "light", "font_size": 12, "sound": True}
+
+def load_settings(path):
+    text = Path(path).read_text(encoding="utf-8")
+    return json.loads(text)
+
+s = load_settings("settings.json")
+print(s["theme"], s["font_size"], s["sound"])
+'''
+solution = '''
+import json
+from pathlib import Path
+
+DEFAULTS = {"theme": "light", "font_size": 12, "sound": True}
+
+def load_settings(path):
+    settings = DEFAULTS.copy()
+    if Path(path).exists():
+        text = Path(path).read_text(encoding="utf-8")
+        settings.update(json.loads(text))
+    return settings
+
+s = load_settings("settings.json")
+print(s["theme"], s["font_size"], s["sound"])
+'''
+hints = ["Start with settings = DEFAULTS.copy()", "Path(path).exists() tells you if the file is there.", "settings.update(other_dict) copies values in, replacing old ones."]
+expected_output = "dark 12 True"
+[[lessons.exercise.tests]]
+code = 'assert load_settings("no_such_file.json") == {"theme": "light", "font_size": 12, "sound": True}'
+label = "A missing file gives the defaults"
+[[lessons.exercise.tests]]
+code = '''
+load_settings("settings.json")
+assert DEFAULTS == {"theme": "light", "font_size": 12, "sound": True}, "DEFAULTS was changed. Use .copy()"
+'''
+label = "DEFAULTS isn't changed"
+[lessons.exercise.files]
+"settings.json" = '''
+{
+  "theme": "dark"
+}
+'''
+
+[[lessons]]
+id = "u18_command_line"
+title = "Programs You Run by Typing"
+body = '''
+# Command-line programs
+
+Many useful scripts have no window. You run them in a terminal and add options:
+
+```
+python resize.py photo.png --width 800 --gray
+```
+
+- `photo.png` is a **required** value
+- `--width 800` is an **option** with a value
+- `--gray` is a **switch**: on if you include it
+
+Add `--help` to almost any of them to see what they accept.
+
+## How it looks in code
+
+```python
+import argparse
+
+parser = argparse.ArgumentParser(description="Resize a picture")
+parser.add_argument("file")
+parser.add_argument("--width", type=int, default=640)
+parser.add_argument("--gray", action="store_true")
+
+args = parser.parse_args()
+print(args.file, args.width, args.gray)
+```
+
+Each `add_argument` line is one option, and you read it back as `args.name`.
+
+## Easy changes to make here
+
+- **Change a default:** edit `default=640`
+- **Better help text:** add `help="..."`
+- **A new option:** copy a line, rename it, then use `args.newname`
+
+## The simpler way: sys.argv
+
+```python
+import sys
+print(sys.argv)     # ['resize.py', 'photo.png']
+```
+
+`sys.argv` is a plain list of what was typed. `sys.argv[0]` is the script itself, so `sys.argv[1]` is the first thing after it. **IndexError** there usually means someone forgot to type a value.
+'''
+example = '''
+import argparse
+
+parser = argparse.ArgumentParser(description="Greet someone")
+parser.add_argument("name")
+parser.add_argument("--times", type=int, default=1)
+parser.add_argument("--shout", action="store_true")
+
+# Normally this reads what you typed. Here we pretend you typed:
+#     python greet.py Sam --times 2 --shout
+args = parser.parse_args(["Sam", "--times", "2", "--shout"])
+
+text = f"Hello, {args.name}!"
+if args.shout:
+    text = text.upper()
+for _ in range(args.times):
+    print(text)
+'''
+example_note = "Change the pretend options: remove --shout, or use --times 5. Then change default=1 and remove --times completely."
+
+[lessons.quiz]
+question = "A script has: parser.add_argument(\"--size\", type=int, default=10). You run it without --size. What is args.size?"
+choices = ["10", "\"10\" (text)", "None", "It crashes"]
+answer = 0
+explain = "When an option is left out, you get its default value, the number 10."
+
+[lessons.exercise]
+prompt = '''
+Change `build_parser` so that:
+
+1. `--count` defaults to `3` instead of `1`
+2. there's a new switch, `--upper`
+3. `run` makes the text UPPERCASE when `--upper` is used
+
+```
+hey
+hey
+hey
+```
+'''
+starter = '''
+import argparse
+
+def build_parser():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("word")
+    parser.add_argument("--count", type=int, default=1)
+    return parser
+
+def run(options):
+    args = build_parser().parse_args(options)
+    for _ in range(args.count):
+        print(args.word)
+
+run(["hey"])
+'''
+solution = '''
+import argparse
+
+def build_parser():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("word")
+    parser.add_argument("--count", type=int, default=3)
+    parser.add_argument("--upper", action="store_true")
+    return parser
+
+def run(options):
+    args = build_parser().parse_args(options)
+    word = args.word
+    if args.upper:
+        word = word.upper()
+    for _ in range(args.count):
+        print(word)
+
+run(["hey"])
+'''
+hints = ["Change default=1 to default=3.", "A switch looks like: parser.add_argument(\"--upper\", action=\"store_true\")", "In run, check if args.upper: before printing."]
+expected_output = '''
+hey
+hey
+hey
+'''
+[[lessons.exercise.tests]]
+code = '''
+import io, contextlib
+def output_of(options):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        run(options)
+    return out.getvalue().split()
+assert output_of(["hi", "--count", "2", "--upper"]) == ["HI", "HI"], "--upper should print in capitals"
+'''
+label = "--upper works"
+[[lessons.exercise.tests]]
+code = 'assert output_of(["hi", "--count", "1"]) == ["hi"], "--count should still work"'
+label = "--count still works"
+
+[[lessons]]
+id = "u18_debugger"
+title = "Pause and Look: the Debugger"
+body = '''
+# Better than print
+
+A **debugger** pauses your program so you can look inside it while it runs. It's one of the best ways to *understand* code you didn't write.
+
+## Try it in VS Code
+
+1. Click just left of a line number. A red dot appears: that's a **breakpoint** (or press **F9**)
+2. Press **F5** and choose **Python File**
+3. The program stops **just before** that line runs
+4. Look at the **Variables** panel: every value, right now
+
+## Moving on
+
+- **F10** Step Over: run this line, then stop at the next one
+- **F11** Step Into: go *inside* the function being called
+- **Shift+F11** Step Out: finish this function and go back
+- **F5** Continue: run to the next breakpoint
+- **Shift+F5** Stop
+
+⟦|On a Mac laptop, hold **fn** as well. If F11 shows your desktop instead, click the Step Into button at the top of VS Code.⟧
+
+Hover over any variable to see its value. Type in the **Debug Console** to try things out, like `len(items)`.
+
+## Stop only when it matters
+
+Loop runs 1,000 times? Right-click the red dot, choose **Edit Breakpoint**, and type a condition such as `price < 0`. It now pauses only then.
+
+## A habit for understanding code
+
+Before you press F10, **say what you think will happen**. When you're wrong, you've found either a bug or something new to learn.
+
+> 💡 The debugger is in VS Code, not in PyQuest. Here, `print(f"{total = }")` does a similar job: it prints the name and the value.
+'''
+example = '''
+def running_best(scores):
+    best = 0
+    for score in scores:
+        print(f"{score = }  {best = }")
+        if score > best:
+            best = score
+    return best
+
+print("Best:", running_best([4, 9, 2]))
+print("Best:", running_best([-5, -3]))
+'''
+example_note = "The first answer is right, but the second should be -3. Use the printed values to see why, then fix it. (Paste this into VS Code to practise with breakpoints.)"
+
+[lessons.quiz]
+question = "You're paused on the line: total = add_tax(price). You want to see what happens inside add_tax. Which key?"
+choices = ["F11, Step Into", "F10, Step Over", "F5, Continue", "F9, Breakpoint"]
+answer = 0
+explain = "Step Into goes inside the function. Step Over runs the whole function and stops on the next line here."
+
+[lessons.exercise]
+prompt = '''
+`cheapest` should return the name of the cheapest product that's **in stock**. It gives the wrong answer.
+
+Trace it: what is `best` after each time round the loop? (Adding a `print` is fine while you look.)
+
+There's **one** bug.
+
+```
+mug
+```
+'''
+starter = '''
+def cheapest(products):
+    best = None
+    for p in products:
+        if not p["in_stock"]:
+            continue
+        if best is None or p["price"] > best["price"]:
+            best = p
+    if best is None:
+        return None
+    return best["name"]
+
+products = [
+    {"name": "pen", "price": 1, "in_stock": False},
+    {"name": "mug", "price": 4, "in_stock": True},
+    {"name": "lamp", "price": 20, "in_stock": True},
+]
+print(cheapest(products))
+'''
+solution = '''
+def cheapest(products):
+    best = None
+    for p in products:
+        if not p["in_stock"]:
+            continue
+        if best is None or p["price"] < best["price"]:
+            best = p
+    if best is None:
+        return None
+    return best["name"]
+
+products = [
+    {"name": "pen", "price": 1, "in_stock": False},
+    {"name": "mug", "price": 4, "in_stock": True},
+    {"name": "lamp", "price": 20, "in_stock": True},
+]
+print(cheapest(products))
+'''
+hints = ["After mug, best is mug. Then lamp comes along. Should lamp replace it?", "> keeps the bigger price. Cheapest needs the smaller one."]
+expected_output = "mug"
+[[lessons.exercise.tests]]
+code = '''
+assert cheapest([{"name": "a", "price": 9, "in_stock": True}, {"name": "b", "price": 3, "in_stock": True}]) == "b"
+assert cheapest([]) is None
+assert cheapest([{"name": "a", "price": 9, "in_stock": False}]) is None
+'''
+label = "Works for other products, and for none"
+
+[[lessons]]
+id = "u18_job_feature"
+title = "Job 1: A Small New Feature"
+body = '''
+# Your first job
+
+You've been given a small to-do app. It already works. Someone wants one thing added.
+
+## How to approach it
+
+1. **Run it** and see what it does now
+2. **Read the map**: the docstrings, the imports, the function names
+3. **Find something similar** to what you need. The app can already show a ✔ for finished tasks. Where?
+4. **Copy that pattern** for the new thing
+5. **Run it again**, and check the old things still work
+
+Step 3 is the big one. Good programmers rarely invent. They find the nearest thing that works and follow it. Your code then matches the rest of the project, too.
+
+## Leave things as you found them
+
+- Match the style around you: names, quotes, spacing
+- Don't tidy up code that isn't part of the job
+- Don't change how existing functions are called. Other files may rely on them
+
+> 💡 Want to see who uses a function before you change it? **Shift+F12** in VS Code. Here, check the 📄 tabs.
+'''
+example = '''
+from tasks import TASKS
+from display import show
+
+for task in TASKS:
+    print(show(task))
+'''
+example_note = "A tiny version of the job. Read display.py: which lines put the ✔ in front of finished tasks?"
+
+[lessons.example_files]
+"tasks.py" = '''
+TASKS = [
+    {"title": "Buy milk", "done": True},
+    {"title": "Fix bike", "done": False},
+]
+'''
+"display.py" = '''
+def show(task):
+    mark = " "
+    if task["done"]:
+        mark = "✔"
+    return f"[{mark}] {task['title']}"
+'''
+
+[lessons.quiz]
+question = "You need to add a delete button to an app that already has a save button. What's the best first step?"
+choices = ["Find how the save button is made and follow the same pattern", "Rewrite the window from scratch", "Delete the save button to make room", "Change every function name first"]
+answer = 0
+explain = "Something that already works in the same project is the best guide you have."
+
+[lessons.exercise]
+prompt = '''
+**The request:** "Urgent tasks should have a `!` after the title, like `Pay rent !`"
+
+Some tasks have `"urgent": True`. **Some don't have that key at all.**
+
+You can edit `display.py`. Read `main.py` and `tasks.py` first.
+
+```
+[✔] Buy milk
+[ ] Pay rent !
+[ ] Fix bike
+2 left
+```
+'''
+starter = '''
+"""Turns tasks into text for people to read."""
+
+def show(task):
+    mark = " "
+    if task["done"]:
+        mark = "✔"
+    return f"[{mark}] {task['title']}"
+
+def summary(tasks):
+    left = 0
+    for task in tasks:
+        if not task["done"]:
+            left += 1
+    return f"{left} left"
+'''
+solution = '''
+"""Turns tasks into text for people to read."""
+
+def show(task):
+    mark = " "
+    if task["done"]:
+        mark = "✔"
+    ending = ""
+    if task.get("urgent"):
+        ending = " !"
+    return f"[{mark}] {task['title']}{ending}"
+
+def summary(tasks):
+    left = 0
+    for task in tasks:
+        if not task["done"]:
+            left += 1
+    return f"{left} left"
+'''
+hints = ["Follow the same pattern as mark: start with an empty ending, then change it with an if.", "task[\"urgent\"] crashes when the key is missing. task.get(\"urgent\") gives None instead.", "Put {ending} right after the title in the f-string."]
+edit = "display.py"
+expected_output = '''
+[✔] Buy milk
+[ ] Pay rent !
+[ ] Fix bike
+2 left
+'''
+[[lessons.exercise.tests]]
+code = '''
+import display
+assert display.show({"title": "A", "done": True, "urgent": True}) == "[✔] A !"
+assert display.show({"title": "B", "done": False, "urgent": False}) == "[ ] B"
+assert display.show({"title": "C", "done": False}) == "[ ] C"
+'''
+label = "Urgent, not urgent, and no urgent key"
+[lessons.exercise.files]
+"main.py" = '''
+from tasks import load_tasks
+from display import show, summary
+
+tasks = load_tasks()
+for task in tasks:
+    print(show(task))
+print(summary(tasks))
+'''
+"tasks.py" = '''
+"""The list of tasks."""
+
+def load_tasks():
+    return [
+        {"title": "Buy milk", "done": True, "urgent": False},
+        {"title": "Pay rent", "done": False, "urgent": True},
+        {"title": "Fix bike", "done": False},
+    ]
+'''
+
+[[lessons]]
+id = "u18_job_bug"
+title = "Job 2: Find the Bug in a Project"
+body = '''
+# No error. Just wrong
+
+The hardest reports sound like this: *"The total is wrong."* Nothing crashes, so there's no traceback to follow.
+
+## Cut the problem in half
+
+Data flows through the program like water through pipes:
+
+```
+load orders → take off discount → add delivery → print
+```
+
+Check **halfway**. Is the value right there?
+
+- **Right?** The bug is *after* that point
+- **Wrong?** The bug is *before* it
+
+Check halfway again. Four or five checks will find a bug in a very long pipe.
+
+## Know the right answer first
+
+Work it out **by hand** for one small example. Otherwise you can't tell right from wrong at each step.
+
+## Prove it
+
+1. **Before:** show the wrong answer
+2. Change **one** thing
+3. **After:** show the right answer
+4. Check an **edge case**: an empty list, zero, or a value exactly on the limit
+
+> 💡 Edge cases are where most hidden bugs live. If a rule says "50 or more", always test exactly 50.
+'''
+example = '''
+def load():
+    return [20, 40]
+
+def discount(prices):
+    return [p * 0.5 for p in prices]
+
+def delivery(total):
+    return total + 5
+
+prices = load()
+print("1. loaded:", prices)
+cheaper = discount(prices)
+print("2. discounted:", cheaper)
+total = sum(cheaper)
+print("3. total:", total)
+print("4. with delivery:", delivery(total))
+'''
+example_note = "The shop says: 10% off, then 5 for delivery, so the answer should be 59. Which numbered step is the first wrong one?"
+
+[lessons.quiz]
+question = "A value goes through steps A → B → C → D and comes out wrong. It's correct after B. Where's the bug?"
+choices = ["In C or D", "In A or B", "Only in D", "It could be anywhere"]
+answer = 0
+explain = "If it's right after B, then A and B did their jobs. One check just ruled out half the program."
+
+[lessons.exercise]
+prompt = '''
+**The report:** "An order of exactly 50 should get free delivery, but it's charged for. And member prices look wrong."
+
+The shop's rules:
+
+- Members get **10% off**
+- **50 or more** (after the discount) means free delivery
+- Otherwise delivery costs **4**
+
+There are **two** bugs, both in `pricing.py`. The other files are fine.
+
+```
+Ana: 50.0
+Ben: 22.0
+Cleo: 90.0
+```
+'''
+starter = '''
+"""Works out what each customer pays."""
+
+from rules import MEMBER_DISCOUNT, FREE_DELIVERY_FROM, DELIVERY
+
+def after_discount(amount, is_member):
+    if is_member:
+        return amount * MEMBER_DISCOUNT
+    return amount
+
+def final_price(amount, is_member):
+    price = after_discount(amount, is_member)
+    if price > FREE_DELIVERY_FROM:
+        return price
+    return price + DELIVERY
+'''
+solution = '''
+"""Works out what each customer pays."""
+
+from rules import MEMBER_DISCOUNT, FREE_DELIVERY_FROM, DELIVERY
+
+def after_discount(amount, is_member):
+    if is_member:
+        return amount * (1 - MEMBER_DISCOUNT)
+    return amount
+
+def final_price(amount, is_member):
+    price = after_discount(amount, is_member)
+    if price >= FREE_DELIVERY_FROM:
+        return price
+    return price + DELIVERY
+'''
+hints = ["Work Cleo out by hand: 100 with 10% off is 90. What does after_discount(100, True) give?", "MEMBER_DISCOUNT is 0.1, the part taken OFF. What's left is 1 - 0.1.", "50 or more means >=, not >."]
+edit = "pricing.py"
+expected_output = '''
+Ana: 50.0
+Ben: 22.0
+Cleo: 90.0
+'''
+[[lessons.exercise.tests]]
+code = '''
+import pricing
+assert pricing.final_price(50.0, False) == 50.0, "Exactly 50 should get free delivery"
+assert pricing.final_price(49.0, False) == 53.0, "49 should still pay for delivery"
+'''
+label = "Right on both sides of 50"
+[[lessons.exercise.tests]]
+code = 'assert abs(pricing.final_price(40.0, True) - 40.0) < 1e-9, "A member paying 40 gets 36, plus 4 delivery"'
+label = "Member discount, then delivery"
+[lessons.exercise.files]
+"main.py" = '''
+from pricing import final_price
+
+customers = [
+    ("Ana", 50.0, False),
+    ("Ben", 20.0, True),
+    ("Cleo", 100.0, True),
+]
+for name, amount, is_member in customers:
+    print(f"{name}: {final_price(amount, is_member)}")
+'''
+"rules.py" = '''
+"""The shop's rules."""
+
+MEMBER_DISCOUNT = 0.1        # the part taken off, so 0.1 is 10%
+FREE_DELIVERY_FROM = 50
+DELIVERY = 4
+'''
+
+[[lessons]]
+id = "u18_inside_pyquest"
+title = "Inside PyQuest: How This App Works"
+body = '''
+# You're ready to read a real app
+
+PyQuest is a Python program. Now you can read it! You need its **code folder**, which has files like `README.md` in it. If you only have the finished app, ask whoever shared it with you for the code.
+
+In VS Code, choose **File → Open Folder…** and pick that folder. Open `HOW_IT_WORKS.md` for a guided tour.
+
+## The map
+
+- `pyquest/app.py`: makes the window and the menu on the left
+- `pyquest/screens/`: one file per screen
+- `pyquest/games/`: one file per game
+- `pyquest/progress.py`: saves your XP and finished lessons
+- `pyquest/theme.py`: every colour
+- `content/units/`: the lessons, as text files
+
+## What happens when you click ✔ Check
+
+1. `screens/learn.py` takes the code you typed
+2. `grader.py` is asked: does it pass?
+3. `runner.py` starts a **separate** Python, so your code can't freeze the app
+4. `harness.py` runs your code in there and does the checks
+5. `progress.py` saves it, and you get XP
+
+## Safe first changes
+
+- **A colour:** `theme.py`, try `ACCENT = "#7aa2f7"`
+- **The timer:** `games/predict_output.py`, `SECONDS = 20`
+- **Level names:** `progress.py`, `LEVEL_TITLES`
+- **A lesson's words:** any file in `content/units/`
+
+After a change, double-click ⟦**`run.bat`**|**`run.command`**⟧ to see it. The PyQuest ⟦**shortcut** opens the `.exe`, which|**app** you normally open⟧ is a **finished copy**. It won't change until you rebuild it with `python build_exe.py`.
+
+> 💡 Make a copy of the whole folder first. Then you can't really break anything.
+'''
+example = '''
+# The real code PyQuest uses to work out levels (from progress.py).
+
+def xp_for_level(level: int) -> int:
+    """Total XP needed to reach a level. Each level needs 50 more."""
+    return 25 * (level - 1) * level
+
+LEVEL_TITLES = ["Newbie", "Tinkerer", "Scripter", "Coder", "Builder"]
+
+def level_title(level: int) -> str:
+    return LEVEL_TITLES[min(level - 1, len(LEVEL_TITLES) - 1)]
+
+for level in range(1, 8):
+    print(level, level_title(level), xp_for_level(level))
+'''
+example_note = "Type hints, a docstring, a setting: you know all of it now. What does min(...) stop from happening at level 6? Remove it to find out."
+
+[lessons.quiz]
+question = "You change a colour in theme.py, then open PyQuest the normal way, and nothing is different. Why?"
+choices = ["You opened the finished copy, which must be rebuilt", "theme.py isn't used", "Colours can't be changed", "You need to restart your computer"]
+answer = 0
+explain = "The finished app was made from the old code. Test with ⟦run.bat|run.command⟧, and rebuild the app when you're happy."
+
+[lessons.exercise]
+prompt = '''
+Here's part of PyQuest's own code, with a job for you:
+
+1. Add the titles `"Master"` and `"Legend"` to the **end** of `LEVEL_TITLES`
+2. Make levels easier: each should need **20 more XP** than the last instead of 50. Going from level 1 to 2 should take **20**, 2 to 3 takes **40**, and so on
+3. Update the docstring to say 20
+
+```
+1 Newbie 0
+2 Tinkerer 20
+3 Scripter 60
+4 Master 120
+5 Legend 200
+6 Legend 300
+```
+'''
+starter = '''
+LEVEL_TITLES = ["Newbie", "Tinkerer", "Scripter"]
+
+def xp_for_level(level: int) -> int:
+    """Total XP needed to reach a level. Each level needs 50 more."""
+    return 25 * (level - 1) * level
+
+def level_title(level: int) -> str:
+    return LEVEL_TITLES[min(level - 1, len(LEVEL_TITLES) - 1)]
+
+for level in range(1, 7):
+    print(level, level_title(level), xp_for_level(level))
+'''
+solution = '''
+LEVEL_TITLES = ["Newbie", "Tinkerer", "Scripter", "Master", "Legend"]
+
+def xp_for_level(level: int) -> int:
+    """Total XP needed to reach a level. Each level needs 20 more."""
+    return 10 * (level - 1) * level
+
+def level_title(level: int) -> str:
+    return LEVEL_TITLES[min(level - 1, len(LEVEL_TITLES) - 1)]
+
+for level in range(1, 7):
+    print(level, level_title(level), xp_for_level(level))
+'''
+hints = ["Level 2 should need 20 in total: something × (2 - 1) × 2 = 20.", "That something is 10, so only one number in the formula changes."]
+expected_output = '''
+1 Newbie 0
+2 Tinkerer 20
+3 Scripter 60
+4 Master 120
+5 Legend 200
+6 Legend 300
+'''
+[[lessons.exercise.tests]]
+code = 'assert "20" in xp_for_level.__doc__ and "50" not in xp_for_level.__doc__, "Update the docstring too"'
+label = "The docstring matches the code"
+[[lessons.exercise.tests]]
+code = 'assert level_title(99) == "Legend" and xp_for_level(10) == 900'
+label = "Works for high levels"

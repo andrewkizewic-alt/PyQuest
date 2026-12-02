@@ -1,0 +1,819 @@
+[[entries]]
+category = "Basics"
+title = "print()"
+keywords = "output show display"
+body = '''
+```python
+print("Hello")              # text
+print("Age:", 30)           # several items, separated by spaces
+print("a", "b", sep="-")    # a-b
+print("no newline", end="") # don't end with a new line
+print()                     # blank line
+```
+'''
+
+[[entries]]
+category = "Basics"
+title = "Comments"
+keywords = "hash note #"
+body = '''
+```python
+# A whole-line comment
+x = 5  # a comment after code
+```
+
+Press **Ctrl+/** in the editor to toggle comments.
+'''
+
+[[entries]]
+category = "Basics"
+title = "Variables"
+keywords = "assign = store name"
+body = '''
+```python
+name = "Ada"     # create / store
+age = 36
+age = age + 1    # update
+age += 1         # shortcut (also -=, *=, /=)
+a, b = 1, 2      # several at once
+```
+
+Names: letters, digits, underscores; can't start with a digit; use `snake_case`.
+'''
+
+[[entries]]
+category = "Basics"
+title = "Types"
+keywords = "int float str bool none type conversion"
+body = '''
+- `int`: `42`
+- `float`: `3.14`
+- `str`: `"text"`
+- `bool`: `True` / `False`
+- `None`: no value
+
+```python
+type(42)         # <class 'int'>
+int("5")         # 5
+float("2.5")     # 2.5
+str(10)          # "10"
+bool("")         # False
+```
+'''
+
+[[entries]]
+category = "Basics"
+title = "Maths operators"
+keywords = "arithmetic + - * / // % ** round"
+body = '''
+```python
+7 + 2    # 9
+7 - 2    # 5
+7 * 2    # 14
+7 / 2    # 3.5   (always a float)
+7 // 2   # 3     (floor division)
+7 % 2    # 1     (remainder)
+2 ** 3   # 8     (power)
+round(3.14159, 2)  # 3.14
+abs(-4)            # 4
+```
+'''
+
+[[entries]]
+category = "Basics"
+title = "input()"
+keywords = "user ask read keyboard"
+body = '''
+```python
+name = input("Name? ")          # always a string
+age = int(input("Age? "))       # convert to a number
+price = float(input("Price? "))
+```
+'''
+
+[[entries]]
+category = "Strings"
+title = "f-strings"
+keywords = "format interpolation {}"
+body = '''
+```python
+name, total = "Sam", 4.5
+f"Hi {name}!"            # Hi Sam!
+f"{total:.2f}"           # 4.50
+f"{1234567:,}"           # 1,234,567
+f"{name:>6}"             # right-align in 6 chars
+f"{total = }"            # total = 4.5   (debugging)
+```
+'''
+
+[[entries]]
+category = "Strings"
+title = "String methods"
+keywords = "upper lower strip split replace join find startswith"
+body = '''
+```python
+s = "  Hello World  "
+s.strip()              # "Hello World"
+s.lower() / s.upper()
+s.replace("World", "You")
+"a,b,c".split(",")     # ['a', 'b', 'c']
+"-".join(["a", "b"])   # "a-b"
+s.startswith("  He")   # True
+s.find("World")        # index, or -1
+s.count("l")           # 3
+"cat" in "concatenate" # True
+len(s)
+```
+
+Strings never change. Methods return a **new** string.
+'''
+
+[[entries]]
+category = "Strings"
+title = "Indexing & slicing"
+keywords = "index slice [] reverse substring"
+body = '''
+```python
+s = "Python"
+s[0]      # 'P'
+s[-1]     # 'n'
+s[1:4]    # 'yth'  (stop not included)
+s[:2]     # 'Py'
+s[2:]     # 'thon'
+s[::-1]   # 'nohtyP'
+```
+
+Works the same on lists.
+'''
+
+[[entries]]
+category = "Strings"
+title = "Quotes and escapes"
+keywords = "quote apostrophe backslash escape newline tab triple"
+body = '''
+```python
+print("I'm here")          # apostrophe inside double quotes
+print('She said "hi"')     # double quotes inside single
+print('I\'m here')         # or put \ before it
+```
+
+- `\n`: new line
+- `\t`: tab
+- `\\`: one backslash
+- `r"C:\new"`: leave every backslash alone
+'''
+
+[[entries]]
+category = "Control flow"
+title = "if / elif / else"
+keywords = "condition decision branch"
+body = '''
+```python
+if score >= 90:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+else:
+    grade = "C"
+
+status = "adult" if age >= 18 else "minor"   # one-line version
+```
+
+Comparisons: `==  !=  <  >  <=  >=`. Combine with `and`, `or`, `not`.
+'''
+
+[[entries]]
+category = "Control flow"
+title = "Truthy & falsy"
+keywords = "true false empty bool"
+body = '''
+Falsy: `0`, `0.0`, `""`, `[]`, `{}`, `set()`, `None`, `False`.
+Everything else is truthy.
+
+```python
+if items:          # "if the list isn't empty"
+    ...
+name = input() or "Anonymous"
+```
+'''
+
+[[entries]]
+category = "Control flow"
+title = "for loops & range"
+keywords = "loop iterate repeat range enumerate"
+body = '''
+```python
+for i in range(5):          # 0..4
+for i in range(1, 6):       # 1..5
+for i in range(10, 0, -2):  # 10, 8, 6, 4, 2
+for item in my_list:
+for i, item in enumerate(my_list, start=1):
+for a, b in zip(list1, list2):
+for key, value in my_dict.items():
+```
+'''
+
+[[entries]]
+category = "Control flow"
+title = "while, break, continue"
+keywords = "loop until infinite"
+body = '''
+```python
+while count < 10:
+    count += 1
+
+while True:
+    cmd = input("> ")
+    if cmd == "quit":
+        break        # leave the loop
+    if not cmd:
+        continue     # skip to next round
+```
+'''
+
+[[entries]]
+category = "Collections"
+title = "Lists"
+keywords = "array append remove sort pop insert"
+body = '''
+```python
+nums = [3, 1, 2]
+nums.append(4)       # add to end
+nums.insert(0, 9)    # add at position
+nums.remove(9)       # remove by value
+last = nums.pop()    # remove & return last
+nums.sort()          # sort in place (returns None!)
+sorted(nums)         # new sorted list
+len(nums), sum(nums), min(nums), max(nums)
+3 in nums
+copy = nums.copy()
+```
+'''
+
+[[entries]]
+category = "Collections"
+title = "Tuples & unpacking"
+keywords = "tuple immutable unpack swap"
+body = '''
+```python
+point = (3, 4)       # can't be changed
+x, y = point
+a, b = b, a          # swap
+first, *rest = [1, 2, 3]
+```
+'''
+
+[[entries]]
+category = "Collections"
+title = "Dictionaries"
+keywords = "dict key value map get items"
+body = '''
+```python
+person = {"name": "Ada", "age": 36}
+person["name"]              # 'Ada'
+person.get("email", "-")    # default if missing
+person["job"] = "Engineer"  # add / change
+del person["age"]
+"name" in person            # True
+for k, v in person.items():
+    print(k, v)
+
+counts[w] = counts.get(w, 0) + 1   # counting pattern
+```
+'''
+
+[[entries]]
+category = "Collections"
+title = "Sets"
+keywords = "unique duplicates union intersection"
+body = '''
+```python
+s = {1, 2, 3}
+empty = set()          # NOT {} (that's a dict)
+set([1, 1, 2])         # {1, 2}
+a & b    # in both
+a | b    # in either
+a - b    # in a, not b
+```
+'''
+
+[[entries]]
+category = "Collections"
+title = "Comprehensions"
+keywords = "list comprehension one-line filter map"
+body = '''
+```python
+squares = [n * n for n in range(5)]
+evens = [n for n in nums if n % 2 == 0]
+lengths = {w: len(w) for w in words}
+unique = {w[0] for w in words}
+total = sum(n * n for n in nums)   # generator expression
+```
+'''
+
+[[entries]]
+category = "Functions"
+title = "Defining functions"
+keywords = "def return parameters arguments default"
+body = '''
+```python
+def greet(name, greeting="Hello"):
+    """Docstring: what this function does."""
+    return f"{greeting}, {name}!"
+
+greet("Ana")
+greet("Ana", "Hi")
+greet(greeting="Yo", name="Ben")
+```
+
+`return` hands a value back. No return means the function returns `None`.
+'''
+
+[[entries]]
+category = "Functions"
+title = "lambda & key="
+keywords = "sort sorted max min key lambda anonymous"
+body = '''
+```python
+sorted(people, key=lambda p: p["age"])
+max(scores, key=scores.get)
+sorted(words, key=len, reverse=True)
+```
+
+`lambda x: expression` is a tiny unnamed function.
+'''
+
+[[entries]]
+category = "Functions"
+title = "Scope"
+keywords = "local global variable"
+body = '''
+Variables created inside a function are **local**: they vanish when it returns.
+Functions can read globals, but assigning makes a new local.
+
+Best practice: pass values **in** as parameters, send results **out** with `return`.
+'''
+
+[[entries]]
+category = "Errors"
+title = "try / except"
+keywords = "exception handle error catch finally"
+body = '''
+```python
+try:
+    n = int(text)
+except ValueError:
+    print("Not a number")
+else:
+    print("Worked")        # only if no error
+finally:
+    print("Always runs")
+```
+
+Catch **specific** errors. Avoid bare `except:`.
+'''
+
+[[entries]]
+category = "Errors"
+title = "Common errors"
+keywords = "nameerror typeerror valueerror indexerror keyerror syntaxerror traceback"
+body = '''
+- **SyntaxError**: invalid code (missing `:`, quote, bracket)
+- **IndentationError**: wrong spaces at line start
+- **NameError**: unknown name (typo? not defined yet?)
+- **TypeError**: wrong type (`"a" + 1`)
+- **ValueError**: bad value (`int("abc")`)
+- **IndexError**: list position doesn't exist
+- **KeyError**: dict key doesn't exist
+- **AttributeError**: that type has no such method
+- **ZeroDivisionError**: divided by zero
+
+Read tracebacks **bottom-up**: what went wrong, then where.
+'''
+
+[[entries]]
+category = "Files & modules"
+title = "Files"
+keywords = "open read write append with"
+body = '''
+```python
+with open("notes.txt", "w") as f:   # "w" write, "a" append
+    f.write("hello\n")
+
+with open("notes.txt") as f:
+    text = f.read()
+
+with open("notes.txt") as f:
+    for line in f:
+        print(line.strip())
+```
+'''
+
+[[entries]]
+category = "Files & modules"
+title = "Imports"
+keywords = "import module from as library"
+body = '''
+```python
+import math
+from random import randint, choice
+import datetime as dt
+
+math.sqrt(16); randint(1, 6); dt.date.today()
+```
+
+Handy: `math`, `random`, `datetime`, `json`, `os`, `pathlib`, `time`, `collections`.
+'''
+
+[[entries]]
+category = "Files & modules"
+title = "JSON"
+keywords = "json dump load dumps loads api"
+body = '''
+```python
+import json
+text = json.dumps({"a": 1})       # dict → string
+data = json.loads(text)           # string → dict
+
+with open("data.json", "w") as f:
+    json.dump(data, f, indent=2)
+with open("data.json") as f:
+    data = json.load(f)
+```
+'''
+
+[[entries]]
+category = "Classes"
+title = "Classes & objects"
+keywords = "class object self init method attribute"
+body = '''
+```python
+class Dog:
+    def __init__(self, name):
+        self.name = name          # attribute
+
+    def speak(self):              # method
+        return f"{self.name} says woof"
+
+    def __str__(self):            # used by print()
+        return f"Dog({self.name})"
+
+rex = Dog("Rex")
+rex.speak()
+```
+'''
+
+[[entries]]
+category = "Classes"
+title = "Dataclasses & inheritance"
+keywords = "dataclass inherit subclass type hints"
+body = '''
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: float
+    y: float = 0.0
+
+class Cat(Animal):        # Cat inherits from Animal
+    def speak(self):      # override
+        return "Meow"
+```
+'''
+
+[[entries]]
+category = "Quick fixes"
+title = "The five-step quick fix"
+keywords = "edit change fix safe undo steps"
+body = '''
+1. **Run it first**, so you know it worked before you touched it
+2. **Find** the line: search for words you can see on screen
+3. **Change one thing**
+4. **Save and run.** Check your change *and* something nearby
+5. **Broken?** Ctrl+Z, and try again
+
+If it breaks, check these five things:
+
+- **Quotes**: does the text end with the quote it started with?
+- **Commas**: is there one between every item?
+- **Brackets**: does each one have a partner?
+- **Indentation**: do the spaces match the lines around it?
+- **Text or number**: `5` or `"5"`?
+'''
+
+[[entries]]
+category = "Quick fixes"
+title = "I want to change… where do I look?"
+keywords = "where find edit text color colour button price setting title limit"
+body = '''
+- **Words on screen**: Ctrl+Shift+F for those words. Leave out anything that changes, like names or numbers
+- **A color**: search for `#` codes like `#7aa2f7`, or `color`
+- **A size, limit or price**: ALL_CAPS names near the top of the file
+- **What a button does**: find its words, then look for `connect`, `command` or `on_click` nearby
+- **A saved setting**: a `.json` or `.toml` file
+- **An item in a list**: copy a whole line, paste it, change the copy
+- **Nothing happens when I click**: search for `except` hiding an error
+'''
+
+[[entries]]
+category = "Quick fixes"
+title = "VS Code shortcuts"
+keywords = "vscode vs code keys keyboard search rename definition terminal"
+body = '''
+- **Ctrl+P**: open a file by name
+- **Ctrl+F**: find in this file
+- **Ctrl+Shift+F**: find in every file
+- **Ctrl+G**: go to a line number
+- **Ctrl+Shift+O**: list the functions in this file
+- **F12**: jump to where a name was made
+- **Shift+F12**: everywhere a name is used
+- **Alt+←**: go back
+- **F2**: rename everywhere
+- **Ctrl+/**: turn a line into a comment, or back
+- **Ctrl+Z**: undo
+- **Ctrl+Shift+G**: see what changed (Git)
+- **F9 / F5**: add a breakpoint / start the debugger
+- **F10 / F11**: next line / go inside the function
+
+F12, F2 and the debugger need Microsoft's **Python** extension.
+'''
+
+[[entries]]
+category = "Quick fixes"
+title = "Reading a diff"
+keywords = "diff plus minus red green change git claude"
+body = '''
+```
+  same = 1
+- price = 10
++ price = 12
+```
+
+- `-` (red): this line was removed
+- `+` (green): this line was added
+- no mark: not changed
+
+Ask: Is it only what I wanted? Was anything removed? Are the values right? Who else uses this?
+'''
+
+[[entries]]
+category = "Reading code"
+title = "The layout of a file"
+keywords = "main __name__ docstring import start entry point"
+body = '''
+```python
+# 1. docstring: what the file is for
+import json                 # 2. tools it borrows
+LIMIT = 10                  # 3. settings
+
+class Cart: ...             # 4. classes
+def total(cart): ...        # 5. functions
+
+if __name__ == "__main__":  # 6. the program starts here
+    main()
+```
+
+Read the top, then the **bottom**, then the names, then the part you need.
+'''
+
+[[entries]]
+category = "Reading code"
+title = "Type hints"
+keywords = "type hint arrow -> colon optional none list str"
+body = '''
+```python
+def total(prices: list[float], tax: float = 0.2) -> float: ...
+```
+
+- `prices: list[float]`: should be a list of decimals
+- `tax: float = 0.2`: a decimal, normally 0.2
+- `-> float`: gives back a decimal
+- `str | None` or `Optional[str]`: text or nothing, so check for `None`
+- `-> None`: gives nothing back
+
+Python doesn't enforce hints. They're labels for people and for VS Code.
+'''
+
+[[entries]]
+category = "Reading code"
+title = "Strange symbols: what is this?"
+keywords = "star args kwargs decorator at sign lambda yield async await walrus match regex"
+body = '''
+- `@something` above a def: a **decorator**, adds something to that function
+- `*args`: collects any number of values
+- `**kwargs`: collects any number of name=value pairs
+- `lambda x: x + 1`: a tiny function with no name
+- `save` with no brackets: the function itself, to run later
+- `yield`: hand over a value, then carry on
+- `async` / `await`: wait for something slow without freezing
+- `match` / `case`: choose by pattern
+- `:=`: store a value and use it at once
+- `r"..."`: leave the backslashes alone
+- `[x for x in items]`: build a list in one line
+- `a if test else b`: choose between two values
+- `_`: a value nobody needs
+- `...`: nothing here yet
+- `pass`: do nothing
+'''
+
+[[entries]]
+category = "Reading code"
+title = "Data inside data"
+keywords = "nested json dict list brackets api key"
+body = '''
+```python
+data["orders"][0]["customer"]["name"]
+```
+
+Go left to right. **Words** mean a dictionary, **numbers** mean a list.
+
+- `KeyError`: that key isn't there. Use `.get("key", default)`
+- `IndexError`: the list is shorter than you thought
+- `list indices must be integers`: you used a word on a list
+- `'NoneType' object is not subscriptable`: the step before gave `None`
+'''
+
+[[entries]]
+category = "Projects"
+title = "Importing your own files"
+keywords = "import from module file project multi"
+body = '''
+```python
+import prices                  # prices.py: use prices.with_tax(5)
+from prices import with_tax    # use with_tax(5)
+from shop.tools import money   # folder shop, file tools.py
+```
+'''
+
+[[entries]]
+category = "Projects"
+title = "Setting up a project"
+keywords = "pip install venv virtual environment requirements package terminal"
+body = '''
+In VS Code's terminal, in the project folder:
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py
+```
+
+Installed, but VS Code can't find it? Press **Ctrl+Shift+P**, choose **Python: Select Interpreter**, and pick `.venv`.
+'''
+
+[[entries]]
+category = "Projects"
+title = "JSON settings files"
+keywords = "json settings config true false null comma"
+body = '''
+```json
+{
+  "theme": "dark",
+  "size": 12,
+  "sound": true,
+  "name": null
+}
+```
+
+Double quotes only. `true`, `false` and `null`. No comma after the last item. No comments.
+'''
+
+[[entries]]
+category = "Projects"
+title = "Paths and secrets"
+keywords = "path pathlib file folder environ env api key secret"
+body = '''
+```python
+from pathlib import Path
+HERE = Path(__file__).parent            # this file's folder
+file = HERE / "data" / "scores.json"
+file.exists()
+text = file.read_text(encoding="utf-8")
+
+import os
+key = os.environ.get("API_KEY")         # a secret kept outside the code
+```
+
+Never type a password or key into your code, and never share a `.env` file.
+'''
+
+[[entries]]
+category = "Windows & web"
+title = "A window in Python"
+keywords = "pyside6 qt window button label app gui ui widget"
+body = '''
+```python
+from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
+                               QVBoxLayout, QWidget)
+
+app = QApplication([])            # 1. start the app
+window = QWidget()                # 2. make the window
+layout = QVBoxLayout(window)
+label = QLabel("Hello")
+button = QPushButton("Click me")
+button.clicked.connect(lambda: label.setText("Clicked!"))
+layout.addWidget(label)
+layout.addWidget(button)
+window.show()                     # 3. show it
+app.exec()                        # 4. wait for clicks
+```
+
+- `text()` reads and `setText()` changes
+- `QVBoxLayout` is top to bottom, `QHBoxLayout` is side by side
+- Not showing? Was it added to the layout?
+- Button does nothing? Look in the terminal for an error
+'''
+
+[[entries]]
+category = "Windows & web"
+title = "Colors and styles (CSS and Qt)"
+keywords = "css style color hex padding margin font radius background hover"
+body = '''
+```css
+QPushButton {
+  color: white;                /* text */
+  background-color: #7aa2f7;
+  font-size: 16px;
+  padding: 10px;               /* space inside */
+  margin: 10px;                /* space outside */
+  border-radius: 8px;          /* round corners */
+}
+QPushButton:hover { background-color: #bb9af7; }
+```
+
+Hex colors are three pairs: **red, green, blue**. `#ff0000` is red.
+
+On web pages: `h1` is a tag, `.big` is a class, `#total` is an id.
+'''
+
+[[entries]]
+category = "Windows & web"
+title = "HTML tags"
+keywords = "html web page tag link image list heading id class"
+body = '''
+```html
+<h1 id="title">Heading</h1>
+<p class="big">Paragraph</p>
+<a href="https://python.org">Link</a>
+<img src="cat.png" alt="A cat">
+<ul><li>Item</li></ul>
+<button>Click</button>
+```
+
+`id` names one thing. `class` labels things that look the same.
+'''
+
+[[entries]]
+category = "Windows & web"
+title = "JavaScript for Python readers"
+keywords = "javascript js compare translate let const function"
+body = '''
+- `def f(x):` → `function f(x) { }`
+- `x = 5` → `let x = 5;`
+- `print(x)` → `console.log(x)`
+- `==` → `===`
+- `and`, `or`, `not` → `&&`, `||`, `!`
+- `True`, `False`, `None` → `true`, `false`, `null`
+- `f"Hi {name}"` → a backtick string with `${name}`
+- `lambda x: x * 2` → `(x) => x * 2`
+- `# comment` → `// comment`
+- `button.clicked.connect(f)` → `button.addEventListener("click", f)`
+- `label.setText("hi")` → `element.textContent = "hi"`
+'''
+
+[[entries]]
+category = "Glossary"
+title = "Glossary"
+keywords = "terms words meaning definition"
+body = '''
+- **Argument**: a value passed into a function call
+- **Boolean**: True or False
+- **Bug**: code that does something you didn't intend
+- **Callback**: a function handed over to be run later
+- **Call**: running a function with `name()`
+- **Class**: a blueprint for making objects
+- **Debugger**: pauses a program so you can look inside
+- **Decorator**: an `@` line that adds something to a function
+- **Diff**: a list of the lines that changed
+- **Docstring**: a description at the top of a function or file
+- **Event loop**: the part of an app that waits for clicks and keys
+- **Expression**: code that produces a value (`2 + 3`)
+- **Front end / back end**: the part you see / the part that does the work
+- **Function**: a named, reusable block of code
+- **Index**: a position in a sequence, starting at 0
+- **Iterate**: go through items one at a time
+- **Method**: a function attached to an object (`s.upper()`)
+- **Module**: a file of Python code you can import
+- **Mutable**: can be changed in place (lists, dicts)
+- **Package**: code other people share, installed with pip
+- **Parameter**: a variable in a function's definition
+- **Return value**: what a function hands back
+- **Scope**: where a variable can be seen
+- **Signal**: a message that something happened, like a click
+- **String**: text
+- **UI**: user interface, what people see and click
+- **Widget**: anything on screen: a button, a label, a box
+- **Type hint**: a label for what type a value should be
+- **Traceback**: Python's error report
+'''

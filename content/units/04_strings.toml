@@ -1,0 +1,397 @@
+id = "strings"
+number = 4
+title = "Strings"
+icon = "🔤"
+description = "Work with text: join it, format it with f-strings, change it with methods, and pick out pieces with indexing and slicing."
+
+[[lessons]]
+id = "u4_joining"
+title = "Joining Text"
+body = '''
+# Joining strings
+
+`+` glues strings together. This is called **concatenation**:
+
+```python
+first = "Ada"
+last = "Lovelace"
+full = first + " " + last
+print(full)   # Ada Lovelace
+```
+
+Notice we had to add the space `" "` ourselves.
+
+`*` repeats a string:
+
+```python
+print("ha" * 3)   # hahaha
+print("-" * 20)   # a line of 20 dashes
+```
+
+## Quotes inside quotes
+
+What if the text itself contains quote marks? Three ways:
+
+```python
+print("I'm ready")              # 1. use the other kind outside
+print('She said "hi"')
+print('I\'m ready')             # 2. put \ before it
+print("""She said "I'm ready" """)   # 3. triple quotes allow both
+```
+
+The `\` is called an **escape**. It means "the next character is special":
+
+- `\'` and `\"` are a plain quote mark
+- `\n` starts a new line
+- `\t` is a tab
+- `\\` is one backslash
+
+## The classic mistake
+
+You **can't** `+` a string and a number:
+
+```python
+age = 30
+print("Age: " + age)   # TypeError!
+```
+
+Fix it by converting the number to text with `str()`:
+
+```python
+print("Age: " + str(age))
+```
+
+…or use a comma in print, or (best of all) an f-string, which comes next.
+
+## Length
+
+`len()` counts the characters in a string:
+
+```python
+print(len("hello"))   # 5
+```
+'''
+example = '''
+greeting = "Hello"
+name = "Sam"
+message = greeting + ", " + name + "!"
+print(message)
+print("=" * len(message))
+
+age = 30
+print("Age: " + str(age))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+word = "ab"
+print(word * 2 + "c")
+'''
+choices = ["ababc", "abcabc", "ab2c", "abab c"]
+answer = 0
+explain = "word * 2 is \"abab\", then + \"c\" gives \"ababc\"."
+
+[lessons.exercise]
+prompt = '''
+Build a username from a first name and a birth year.
+
+Given `first = "maya"` and `year = 1998`, create `username` by joining the first name, an underscore, and the year:
+
+```
+maya_1998
+```
+
+Then print a line of `=` signs **the same length as the username** underneath it:
+
+```
+maya_1998
+=========
+```
+'''
+starter = '''
+first = "maya"
+year = 1998
+username = first + "_" + year
+print(username)
+'''
+solution = '''
+first = "maya"
+year = 1998
+username = first + "_" + str(year)
+print(username)
+print("=" * len(username))
+'''
+hints = ["year is a number. Convert it with str(year) before joining.", "\"=\" * len(username) makes a line of the right length."]
+expected_output = '''
+maya_1998
+=========
+'''
+[[lessons.exercise.tests]]
+code = 'assert username == "maya_1998"'
+label = "username is \"maya_1998\""
+
+[[lessons]]
+id = "u4_fstrings"
+title = "f-strings: The Best Way to Format"
+body = '''
+# f-strings
+
+Put an `f` before the opening quote, then write variables (or any expression!) inside `{curly braces}`:
+
+```python
+name = "Sam"
+age = 30
+print(f"{name} is {age} years old")
+```
+
+No `str()` needed, no fiddly `+` and spaces. This is how most modern Python code (and most AI-written code) formats text.
+
+## Expressions inside the braces
+
+```python
+price = 4.5
+qty = 3
+print(f"Total: {price * qty}")
+```
+
+## Formatting numbers
+
+Add `:` and a format after the expression:
+
+```python
+pi = 3.14159265
+print(f"{pi:.2f}")       # 3.14   (2 decimal places)
+total = 1234567
+print(f"{total:,}")      # 1,234,567
+```
+
+> 💡 Forgetting the `f` is a very common bug. You'll literally see `{name}` printed instead of the value.
+'''
+example = '''
+item = "coffee"
+price = 3.8
+cups = 4
+
+print(f"{cups} cups of {item} cost ${price * cups:.2f}")
+print(f"That's {cups * 7} cups a week!")
+print("Without the f: {item}")
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+x = 7
+print(f"{x} squared is {x * x}")
+'''
+choices = ["7 squared is 49", "{x} squared is {x * x}", "x squared is x * x", "7 squared is 7 * 7"]
+answer = 0
+explain = "In an f-string, anything inside { } is worked out and its value is inserted."
+
+[lessons.exercise]
+prompt = '''
+Use an **f-string** to print a receipt line.
+
+Given:
+```python
+item = "Headphones"
+price = 59.999
+```
+
+Print exactly (price rounded to 2 decimal places):
+
+```
+Headphones: $60.00
+```
+'''
+starter = '''
+item = "Headphones"
+price = 59.999
+
+'''
+solution = '''
+item = "Headphones"
+price = 59.999
+print(f"{item}: ${price:.2f}")
+'''
+hints = ["Start with print(f\"...\") and put {item} and {price} inside.", "{price:.2f} shows exactly 2 decimal places."]
+expected_output = "Headphones: $60.00"
+must_use = [{ text = '''f["']''', why = "Uses an f-string", regex = true }]
+
+[[lessons]]
+id = "u4_methods"
+title = "String Methods"
+body = '''
+# Methods: things a string can do
+
+A **method** is a function that belongs to a value. You call it with a dot:
+
+```python
+name = "  Ada Lovelace  "
+print(name.upper())     # "  ADA LOVELACE  "
+print(name.lower())     # "  ada lovelace  "
+print(name.strip())     # "Ada Lovelace" (spaces trimmed from the ends)
+```
+
+More useful ones:
+
+```python
+s = "I like cats"
+print(s.replace("cats", "dogs"))   # I like dogs
+print(s.startswith("I"))           # True
+print(s.count("i"))                # 1  (case-sensitive!)
+print(s.split())                   # ['I', 'like', 'cats']
+```
+
+## Strings never change
+
+Methods give you a **new** string. The original stays the same:
+
+```python
+word = "hello"
+word.upper()
+print(word)          # still "hello"!
+word = word.upper()  # store the result to keep it
+print(word)          # "HELLO"
+```
+
+> 💡 `in` checks if text appears inside a string: `"cat" in "concatenate"` is `True`.
+'''
+example = '''
+messy = "   PyThOn Is FuN   "
+clean = messy.strip().lower()
+print(f"[{messy}]")
+print(f"[{clean}]")
+print(clean.title())
+print(clean.replace("fun", "awesome"))
+print("fun" in clean)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+s = "banana"
+s.upper()
+print(s)
+'''
+choices = ["banana", "BANANA", "Banana", "Error: AttributeError"]
+answer = 0
+explain = "upper() returns a new string, but the result wasn't stored, so s is unchanged."
+
+[lessons.exercise]
+prompt = '''
+Users type their email in all sorts of messy ways. Clean it up!
+
+Given `raw = "   Sam.Smith@Example.COM  "`, create `email` that has:
+- no spaces at the start or end
+- all lowercase letters
+
+Then print it.
+
+```
+sam.smith@example.com
+```
+'''
+starter = '''
+raw = "   Sam.Smith@Example.COM  "
+email = raw
+print(email)
+'''
+solution = '''
+raw = "   Sam.Smith@Example.COM  "
+email = raw.strip().lower()
+print(email)
+'''
+hints = ["You can chain methods: raw.strip().lower()"]
+expected_output = "sam.smith@example.com"
+[[lessons.exercise.tests]]
+code = 'assert email == "sam.smith@example.com"'
+label = "email is cleaned up"
+
+[[lessons]]
+id = "u4_slicing"
+title = "Indexing & Slicing"
+body = '''
+# Picking out characters
+
+Each character in a string has a position, called its **index**, **starting at 0**:
+
+```
+ P  y  t  h  o  n
+ 0  1  2  3  4  5
+-6 -5 -4 -3 -2 -1
+```
+
+```python
+word = "Python"
+print(word[0])    # P
+print(word[3])    # h
+print(word[-1])   # n (negative counts from the end)
+```
+
+## Slices: a range of characters
+
+`word[start:stop]` gives characters from `start` up to **but not including** `stop`:
+
+```python
+print(word[0:3])   # Pyt
+print(word[2:])    # thon (to the end)
+print(word[:2])    # Py   (from the start)
+print(word[::-1])  # nohtyP (step -1 reverses!)
+```
+
+> 💡 "Up to but not including" feels odd at first, but it means `word[:3] + word[3:]` is always the whole word.
+
+Asking for an index that doesn't exist (like `word[10]`) gives an **IndexError**.
+'''
+example = '''
+word = "programming"
+print("First letter:", word[0])
+print("Last letter:", word[-1])
+print("First 3:", word[:3])
+print("Last 4:", word[-4:])
+print("Reversed:", word[::-1])
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+s = "computer"
+print(s[1:4])
+'''
+choices = ["omp", "comp", "ompu", "om"]
+answer = 0
+explain = "Index 1 is 'o'. The slice goes up to but not including index 4, giving 'o', 'm', 'p'."
+
+[lessons.exercise]
+prompt = '''
+Given `code = "ABC-12345-XYZ"`:
+
+- `prefix` = the first 3 characters (`ABC`)
+- `number` = the middle digits (`12345`)
+- `suffix` = the last 3 characters (`XYZ`)
+
+Use slicing, then print them separated by spaces:
+```
+ABC 12345 XYZ
+```
+'''
+starter = '''
+code = "ABC-12345-XYZ"
+prefix =
+number =
+suffix =
+'''
+solution = '''
+code = "ABC-12345-XYZ"
+prefix = code[:3]
+number = code[4:9]
+suffix = code[-3:]
+print(prefix, number, suffix)
+'''
+hints = ["Count positions from 0. The dash is at index 3, so the digits start at index 4.", "code[-3:] gives the last three characters."]
+expected_output = "ABC 12345 XYZ"
+must_use = [{ text = '\[\s*-?\d*\s*:', why = "Uses slicing [start:stop]", regex = true }]
+[[lessons.exercise.tests]]
+code = 'assert (prefix, number, suffix) == ("ABC", "12345", "XYZ")'
+label = "prefix, number and suffix are correct"

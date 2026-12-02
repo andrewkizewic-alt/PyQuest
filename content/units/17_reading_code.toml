@@ -1,0 +1,1141 @@
+id = "reading_code"
+number = 17
+title = "Reading Real Code"
+icon = "🔎"
+unlock_after = 13
+description = "The patterns that fill real and AI-written programs: how a file is laid out, type hints, button code, decorators, deeply nested data, and more. Learn to recognise them so nothing on the page looks like magic. Unlocks after Unit 13."
+
+[[lessons]]
+id = "u17_file_map"
+title = "The Map of a Python File"
+body = '''
+# Almost every file has the same layout
+
+From top to bottom:
+
+```python
+"""Keeps track of a shopping cart."""     # 1. what this file is for
+
+import json                                # 2. tools it borrows
+
+TAX_RATE = 0.2                             # 3. settings
+
+class Cart:                                # 4. classes
+    ...
+
+def show_total(cart):                      # 5. functions
+    ...
+
+if __name__ == "__main__":                 # 6. START HERE
+    show_total(Cart())
+```
+
+## Read in this order, not top to bottom
+
+1. **The first lines**: what is this file for?
+2. **The bottom**: what actually happens when it runs?
+3. **The names** of the classes and functions: a table of contents
+4. **Only then** the one function you care about
+
+## What is `if __name__ == "__main__":`?
+
+You'll see this everywhere. It means: **"only do this when this file is run directly"**.
+
+Python sets `__name__` to `"__main__"` in the file you run. If the file is imported by another one, `__name__` is the file's own name, so this block is skipped. That lets other files borrow its functions without starting the whole program.
+
+When you read code, treat this line as a sign saying **the program starts here**.
+
+> 💡 In VS Code, press **Ctrl+Shift+O** to list every function and class in a file. The **Outline** panel shows the same thing.
+'''
+example = '''
+"""Works out how many tins of paint a wall needs."""
+
+import math
+
+TIN_COVERS = 10
+
+def wall_area(width, height):
+    return width * height
+
+def tins_needed(area):
+    return math.ceil(area / TIN_COVERS)
+
+def main():
+    area = wall_area(6, 4)
+    print("Area:", area)
+    print("Tins:", tins_needed(area))
+
+print("__name__ is", __name__)
+
+if __name__ == "__main__":
+    main()
+'''
+example_note = "Find the start (bottom), follow it into main(), then into each function. Now make the wall 8 wide."
+
+[lessons.quiz]
+question = "What does this print when you run it directly?"
+code = '''
+def hello():
+    print("hello")
+
+print("start")
+
+if __name__ == "__main__":
+    hello()
+'''
+choices = ["start\nhello", "hello\nstart", "start", "hello"]
+answer = 0
+explain = "The def only creates hello. Then \"start\" prints. Because this file is run directly, the last block runs and calls hello()."
+
+[lessons.exercise]
+prompt = '''
+This file runs its program even when another file only wants to borrow `double`.
+
+Put the last three lines in a function called `main`, and call it inside an `if __name__ == "__main__":` block.
+
+Running it should still print:
+
+```
+Doubling...
+14
+```
+'''
+starter = '''
+"""Doubles numbers."""
+
+def double(n):
+    return n * 2
+
+print("Doubling...")
+answer = double(7)
+print(answer)
+'''
+solution = '''
+"""Doubles numbers."""
+
+def double(n):
+    return n * 2
+
+def main():
+    print("Doubling...")
+    answer = double(7)
+    print(answer)
+
+if __name__ == "__main__":
+    main()
+'''
+hints = ["def main(): then indent the three lines under it.", "At the bottom: if __name__ == \"__main__\": and, indented below it, main()"]
+expected_output = '''
+Doubling...
+14
+'''
+[[lessons.exercise.tests]]
+code = '''
+import io, contextlib
+out = io.StringIO()
+g = {"__name__": "borrowed"}
+with contextlib.redirect_stdout(out):
+    exec(compile(open("main.py", encoding="utf-8").read(), "main.py", "exec"), g)
+assert out.getvalue() == "", "Nothing should print when another file imports this one"
+assert g["double"](4) == 8 and callable(g["main"])
+'''
+label = "Importing it prints nothing, but double still works"
+
+[[lessons]]
+id = "u17_hints"
+title = "Type Hints & Docstrings"
+body = '''
+# Labels for humans
+
+```python
+def total_price(prices: list[float], tax: float = 0.2) -> float:
+    """Add up prices and include tax."""
+    return sum(prices) * (1 + tax)
+```
+
+Looks busy, but it's an ordinary function with labels added:
+
+- `prices: list[float]` means **prices should be a list of decimals**
+- `tax: float = 0.2` means **tax is a decimal, normally 0.2**
+- `-> float` means **it returns a decimal**
+- The `"""..."""` is a **docstring**, a description of what it does
+
+Cover up the labels and you get `def total_price(prices, tax=0.2):`. Same function!
+
+## Common hints
+
+- `str`, `int`, `float`, `bool`: the basic types
+- `list[str]`: a list of text
+- `dict[str, int]`: a dictionary with text keys and number values
+- `str | None`: text, **or nothing** (older code writes `Optional[str]`)
+- `-> None`: returns nothing. It just *does* something
+
+## Python doesn't enforce them
+
+```python
+def double(n: int) -> int:
+    return n * 2
+
+print(double("ha"))   # haha (no error!)
+```
+
+Hints are for people and for VS Code, which underlines mismatches.
+
+## Watch for `| None`
+
+It's a warning: you might get nothing back, so check before using it.
+
+```python
+user = find_user("sam")    # returns dict | None
+if user is not None:
+    print(user["name"])
+```
+
+> 💡 Use `is None` and `is not None` rather than `== None`. That's the normal way to check.
+'''
+example = '''
+def find_score(scores: dict[str, int], name: str) -> int | None:
+    """Return the player's score, or None if we don't know them."""
+    return scores.get(name)
+
+def describe(name: str, score: int | None = None) -> str:
+    if score is None:
+        return f"{name} hasn't played yet"
+    return f"{name} scored {score}"
+
+scores = {"Ana": 90, "Ben": 0}
+for person in ["Ana", "Ben", "Zed"]:
+    print(describe(person, find_score(scores, person)))
+'''
+example_note = "Change `if score is None` to `if not score` and run it. Ben scored 0, so why does he now say he hasn't played?"
+
+[lessons.quiz]
+question = "A function starts: def find(name: str) -> dict | None. What should you do with its result?"
+choices = ["Check that it isn't None before using it", "Use it straight away, because it's always a dictionary", "Turn it into text first", "Nothing. It never returns anything"]
+answer = 0
+explain = "dict | None means you get a dictionary or nothing at all. Using None like a dictionary would crash."
+
+[lessons.exercise]
+prompt = '''
+`greet` crashes when the user isn't found, because `find_user` can return `None`.
+
+1. Fix `greet` so it returns `Hello, guest!` when there's no user
+2. Add the missing type hint: `greet` returns text
+
+```
+Hello, Ana!
+Hello, guest!
+```
+'''
+starter = '''
+def find_user(users: dict[str, str], user_id: str) -> str | None:
+    """Return the user's name, or None if there's no such user."""
+    return users.get(user_id)
+
+def greet(users: dict[str, str], user_id: str):
+    """Return a greeting for this user."""
+    name = find_user(users, user_id)
+    return "Hello, " + name + "!"
+
+people = {"a1": "Ana"}
+print(greet(people, "a1"))
+print(greet(people, "z9"))
+'''
+solution = '''
+def find_user(users: dict[str, str], user_id: str) -> str | None:
+    """Return the user's name, or None if there's no such user."""
+    return users.get(user_id)
+
+def greet(users: dict[str, str], user_id: str) -> str:
+    """Return a greeting for this user."""
+    name = find_user(users, user_id)
+    if name is None:
+        return "Hello, guest!"
+    return "Hello, " + name + "!"
+
+people = {"a1": "Ana"}
+print(greet(people, "a1"))
+print(greet(people, "z9"))
+'''
+hints = ["After name = ..., add if name is None: and return the guest greeting.", "The return hint goes before the colon: def greet(...) -> str:"]
+expected_output = '''
+Hello, Ana!
+Hello, guest!
+'''
+[[lessons.exercise.tests]]
+code = 'assert greet.__annotations__.get("return") in (str, "str"), "Add -> str before the colon"'
+label = "greet has the hint -> str"
+
+[[lessons]]
+id = "u17_passing_functions"
+title = "Functions as Values: Button Code"
+body = '''
+# Brackets or no brackets?
+
+This matters a lot in app code:
+
+- `save()` means **run it now**
+- `save` (no brackets) means **the function itself**, to be run later
+
+```python
+def save():
+    print("Saved!")
+
+save()          # runs now
+action = save   # nothing runs. action is another name for save
+action()        # runs now
+```
+
+## Why apps need this
+
+A button needs to know **what to run when someone clicks it**. So you hand it the function:
+
+```python
+button.clicked.connect(save)     # ✅ run save when clicked
+button.clicked.connect(save())   # ❌ runs save right now!
+```
+
+A function handed over to be run later is called a **callback**. You'll see it in every app with a window: `on_click=save`, `command=save`, `connect(save)`.
+
+## lambda: a tiny function with no name
+
+What if the function needs a value? Wrap it so it waits:
+
+```python
+button.clicked.connect(lambda: delete(5))
+```
+
+Read `lambda: delete(5)` as **"when asked, run delete(5)"**. With an input, it goes before the colon:
+
+```python
+double = lambda n: n * 2     # same as def double(n): return n * 2
+```
+
+## Finding what a button does
+
+1. Search for the words **on the button**
+2. Near it, look for `connect`, `command` or `on_click`
+3. The name in there is the function that runs. Press **F12** on it
+'''
+example = '''
+class Button:
+    """A pretend button, so you can see how real ones work."""
+    def __init__(self, text, on_click):
+        self.text = text
+        self.on_click = on_click
+
+    def click(self):
+        print(f"[{self.text}] clicked")
+        self.on_click()
+
+def save():
+    print("  Saved!")
+
+def delete(item):
+    print(f"  Deleted {item}")
+
+save_button = Button("Save", save)
+delete_button = Button("Delete", lambda: delete("photo.png"))
+
+save_button.click()
+delete_button.click()
+'''
+example_note = "Change Button(\"Save\", save) to Button(\"Save\", save()) and run it. The save happens too early, and then you get an error."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def ring():
+    print("ding")
+
+alarm = ring
+print("ready")
+alarm()
+'''
+choices = ["ready\nding", "ding\nready", "ding\nready\nding", "ready"]
+answer = 0
+explain = "alarm = ring has no brackets, so nothing runs yet. \"ready\" prints first, then alarm() runs the function."
+
+[lessons.exercise]
+prompt = '''
+Two buttons are wired up wrong:
+
+- **Start** runs straight away instead of waiting for a click
+- **Volume** should call `set_volume(7)` when clicked
+
+Fix **only** the two lines that make the buttons.
+
+```
+Window opened
+Game started
+Volume is 7
+```
+'''
+starter = '''
+class Button:
+    def __init__(self, on_click):
+        self.on_click = on_click
+
+    def click(self):
+        self.on_click()
+
+def start_game():
+    print("Game started")
+
+def set_volume(level):
+    print("Volume is", level)
+
+start = Button(start_game())
+volume = Button(set_volume(7))
+
+print("Window opened")
+start.click()
+volume.click()
+'''
+solution = '''
+class Button:
+    def __init__(self, on_click):
+        self.on_click = on_click
+
+    def click(self):
+        self.on_click()
+
+def start_game():
+    print("Game started")
+
+def set_volume(level):
+    print("Volume is", level)
+
+start = Button(start_game)
+volume = Button(lambda: set_volume(7))
+
+print("Window opened")
+start.click()
+volume.click()
+'''
+hints = ["start_game() runs it now. Take off the brackets to hand over the function.", "set_volume needs a value, so wrap it: lambda: set_volume(7)"]
+expected_output = '''
+Window opened
+Game started
+Volume is 7
+'''
+
+[[lessons]]
+id = "u17_args"
+title = "*args, **kwargs and Keyword Arguments"
+body = '''
+# Stars in a function
+
+```python
+def total(*args):
+    return sum(args)
+
+print(total(1, 2))          # 3
+print(total(1, 2, 3, 4))    # 10
+```
+
+- `*args` collects any number of **plain** values into a tuple
+- `**kwargs` collects any number of **name=value** pairs into a dict
+
+```python
+def make_tag(**kwargs):
+    print(kwargs)
+
+make_tag(color="red", size=12)   # {'color': 'red', 'size': 12}
+```
+
+The names `args` and `kwargs` are just habit. The **stars** do the work.
+
+## Stars when calling: unpacking
+
+The same stars do the opposite when you **call** something. They spread values out:
+
+```python
+numbers = [3, 4]
+print(max(*numbers))        # same as max(3, 4)
+
+options = {"sep": "-"}
+print("a", "b", **options)  # same as print("a", "b", sep="-")
+```
+
+## Why you see `**kwargs` so much
+
+It usually means **"pass any extra options along"**:
+
+```python
+def fancy_print(text, **kwargs):
+    print("✨", text, **kwargs)
+```
+
+To find out which options are allowed, look at the function they get passed **to**.
+
+## Keyword arguments are easy to tweak
+
+```python
+draw_box(width=20, height=5, color="blue")
+```
+
+The names tell you exactly what each value does, so these are some of the easiest lines to edit.
+'''
+example = '''
+def order(customer, *items, **options):
+    print(f"{customer} ordered {len(items)} item(s):")
+    for item in items:
+        print("  -", item)
+    for name, value in options.items():
+        print(f"  {name} = {value}")
+
+order("Sam", "tea", "cake", gift=True, note="No sugar")
+order("Ana", "coffee")
+
+extras = {"gift": False, "table": 4}
+order("Ben", *["soup", "bread"], **extras)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def show(first, *rest):
+    print(first, len(rest))
+
+show("a", "b", "c", "d")
+'''
+choices = ["a 3", "a 4", "a 1", "Error: TypeError"]
+answer = 0
+explain = "first takes \"a\". The other three values are collected into rest, so its length is 3."
+
+[lessons.exercise]
+prompt = '''
+Write `make_card(title, *lines, **options)` that **returns a list of strings**:
+
+1. First the title. If `options` has `upper=True`, make it UPPERCASE
+2. Then each line with `- ` in front of it
+
+```python
+make_card("Shopping", "milk", "eggs")
+# ["Shopping", "- milk", "- eggs"]
+
+make_card("Shopping", "milk", upper=True)
+# ["SHOPPING", "- milk"]
+```
+'''
+starter = '''
+def make_card(title):
+    return [title]
+'''
+solution = '''
+def make_card(title, *lines, **options):
+    if options.get("upper"):
+        title = title.upper()
+    result = [title]
+    for line in lines:
+        result.append("- " + line)
+    return result
+'''
+hints = ["The first line is def make_card(title, *lines, **options):", "options is a dict, so options.get(\"upper\") is True or None."]
+[[lessons.exercise.tests]]
+code = 'assert make_card("Shopping", "milk", "eggs") == ["Shopping", "- milk", "- eggs"]'
+label = "Collects any number of lines"
+[[lessons.exercise.tests]]
+code = 'assert make_card("Shopping", "milk", upper=True) == ["SHOPPING", "- milk"]'
+label = "upper=True makes the title uppercase"
+[[lessons.exercise.tests]]
+code = 'assert make_card("Empty") == ["Empty"] and make_card("Hi", upper=False) == ["Hi"]'
+label = "Works with no lines, and with upper=False"
+
+[[lessons]]
+id = "u17_decorators"
+title = "@ Lines: Decorators"
+body = '''
+# What's that @ above the function?
+
+```python
+@app.route("/hello")
+def hello():
+    return "Hi!"
+```
+
+A line starting with `@` is a **decorator**. It **adds something to the function below it**. You rarely write one, but you'll see them often.
+
+## Ones you'll meet
+
+- `@dataclass`: writes `__init__` for you
+- `@property`: lets you use a method **without brackets**
+- `@staticmethod`: a method that doesn't need `self`
+- `@app.route("/hello")`: run this when someone visits that web address
+- `@lru_cache`: remember answers so the work isn't repeated
+- `@pytest.fixture`: sets something up for tests
+
+## @property
+
+```python
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    @property
+    def area(self):
+        return 3.14 * self.radius ** 2
+
+c = Circle(2)
+print(c.area)      # 12.56, and no brackets!
+```
+
+`c.area` looks like stored data, but it's **worked out each time** you ask. So if it shows the wrong value, the bug is in the method.
+
+## What's really happening
+
+```python
+@loud
+def hello():
+    return "hi"
+```
+
+is short for `hello = loud(hello)`. The function goes in, and an upgraded one comes out.
+
+> 💡 When editing: change the code **below** the `@` line as normal. Leave the `@` line alone unless it's what you want to change, like the web address in `@app.route`.
+'''
+example = '''
+def loud(func):
+    def wrapper():
+        return func().upper() + "!"
+    return wrapper
+
+@loud
+def hello():
+    return "hello there"
+
+print(hello())
+
+class Cart:
+    def __init__(self, prices):
+        self.prices = prices
+
+    @property
+    def total(self):
+        return sum(self.prices)
+
+cart = Cart([5, 10])
+print(cart.total)
+cart.prices.append(20)
+print(cart.total)
+'''
+example_note = "Put a # in front of @loud and run it again to see what the decorator was adding. Notice cart.total updates by itself."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+class Box:
+    def __init__(self, side):
+        self.side = side
+
+    @property
+    def size(self):
+        return self.side * 2
+
+b = Box(5)
+b.side = 10
+print(b.size)
+'''
+choices = ["20", "10", "5", "Error: TypeError"]
+answer = 0
+explain = "A property is worked out each time you ask for it. side is now 10, so size is 20."
+
+[lessons.exercise]
+prompt = '''
+Make `full_name` and `is_adult` work **without brackets**, by turning them into properties.
+
+```
+Ada Lovelace
+True
+```
+'''
+starter = '''
+class Person:
+    def __init__(self, first, last, age):
+        self.first = first
+        self.last = last
+        self.age = age
+
+    def full_name(self):
+        return f"{self.first} {self.last}"
+
+    def is_adult(self):
+        return self.age >= 18
+
+p = Person("Ada", "Lovelace", 36)
+print(p.full_name)
+print(p.is_adult)
+'''
+solution = '''
+class Person:
+    def __init__(self, first, last, age):
+        self.first = first
+        self.last = last
+        self.age = age
+
+    @property
+    def full_name(self):
+        return f"{self.first} {self.last}"
+
+    @property
+    def is_adult(self):
+        return self.age >= 18
+
+p = Person("Ada", "Lovelace", 36)
+print(p.full_name)
+print(p.is_adult)
+'''
+hints = ["Put @property on its own line above each def, with the same indentation."]
+expected_output = '''
+Ada Lovelace
+True
+'''
+[[lessons.exercise.tests]]
+code = 'assert Person("Al", "Roe", 10).full_name == "Al Roe" and Person("Al", "Roe", 10).is_adult is False'
+label = "Works for another person"
+
+[[lessons]]
+id = "u17_nested"
+title = "Data Inside Data"
+body = '''
+# Reading long brackets
+
+Real data is often lists and dictionaries **inside each other**:
+
+```python
+data = {
+    "store": "Moon Café",
+    "orders": [
+        {"id": 1, "customer": {"name": "Ana"}, "items": ["tea", "cake"]},
+        {"id": 2, "customer": {"name": "Ben"}, "items": ["soup"]},
+    ],
+}
+print(data["orders"][0]["customer"]["name"])
+```
+
+Read it **left to right, one step at a time**:
+
+1. `data["orders"]` is a list
+2. `[0]` is its first item, a dictionary
+3. `["customer"]` is a dictionary inside that
+4. `["name"]` is `"Ana"`
+
+**Words in the brackets** mean a dictionary. **Numbers** mean a list.
+
+## Lost? Print one step at a time
+
+```python
+print(type(data), data.keys())
+print(type(data["orders"]), len(data["orders"]))
+print(data["orders"][0])
+```
+
+## When something is missing
+
+- `KeyError: 'email'`: that dictionary has no `"email"`
+- `IndexError`: the list is shorter than you thought
+- `TypeError: list indices must be integers`: you used a word on a **list**. You probably need a `[0]` or a loop
+- `'NoneType' object is not subscriptable`: the step **before** gave you `None`
+
+Use `.get()` when a key might be missing:
+
+```python
+email = order["customer"].get("email", "no email")
+```
+'''
+example = '''
+import json
+
+text = """
+{"store": "Moon Cafe", "orders": [
+  {"id": 1, "customer": {"name": "Ana"}, "items": ["tea", "cake"]},
+  {"id": 2, "customer": {"name": "Ben"}, "items": ["soup"]}
+]}
+"""
+data = json.loads(text)
+
+print(data["orders"][0]["customer"]["name"])
+print(data["orders"][0]["items"][-1])
+
+for order in data["orders"]:
+    name = order["customer"]["name"]
+    print(f"#{order['id']} {name}: {', '.join(order['items'])}")
+'''
+example_note = "Print Ben's first item using only brackets, starting from data."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+team = {"players": [{"name": "Zoe", "goals": [1, 0, 3]}]}
+print(team["players"][0]["goals"][2])
+'''
+choices = ["3", "0", "Zoe", "Error: KeyError"]
+answer = 0
+explain = "players is a list, [0] is Zoe's dictionary, \"goals\" is [1, 0, 3], and position 2 is 3."
+
+[lessons.exercise]
+prompt = '''
+This is the kind of data a weather service sends back. Set:
+
+- `city`: the city's name
+- `first_high`: the **first** day's high temperature
+- `rainy`: a list of the days where `"rain"` is `True`
+- `wind`: the last day's `"wind"`, or `0` if it isn't there
+
+Get them out of `data`. Don't type the answers!
+
+```
+Oslo 14 ['Tue', 'Wed'] 0
+```
+'''
+starter = '''
+data = {
+    "place": {"city": "Oslo", "country": "Norway"},
+    "days": [
+        {"day": "Mon", "temps": {"low": 5, "high": 14}, "rain": False, "wind": 12},
+        {"day": "Tue", "temps": {"low": 6, "high": 11}, "rain": True, "wind": 20},
+        {"day": "Wed", "temps": {"low": 4, "high": 9}, "rain": True},
+    ],
+}
+
+city = data["place"]
+first_high = 0
+rainy = []
+wind = 0
+print(city, first_high, rainy, wind)
+'''
+solution = '''
+data = {
+    "place": {"city": "Oslo", "country": "Norway"},
+    "days": [
+        {"day": "Mon", "temps": {"low": 5, "high": 14}, "rain": False, "wind": 12},
+        {"day": "Tue", "temps": {"low": 6, "high": 11}, "rain": True, "wind": 20},
+        {"day": "Wed", "temps": {"low": 4, "high": 9}, "rain": True},
+    ],
+}
+
+city = data["place"]["city"]
+first_high = data["days"][0]["temps"]["high"]
+rainy = []
+for d in data["days"]:
+    if d["rain"]:
+        rainy.append(d["day"])
+wind = data["days"][-1].get("wind", 0)
+print(city, first_high, rainy, wind)
+'''
+hints = ["first_high: data[\"days\"] is a list, so [0] gets the first day. Then [\"temps\"][\"high\"].", "For rainy, loop over data[\"days\"] and append d[\"day\"] when d[\"rain\"] is True.", "The last day is data[\"days\"][-1]. Use .get(\"wind\", 0)."]
+expected_output = "Oslo 14 ['Tue', 'Wed'] 0"
+[[lessons.exercise.tests]]
+code = '''
+src = open("main.py", encoding="utf-8").read()
+src = src.replace('"Oslo"', '"Lima"').replace('"high": 14', '"high": 22').replace('"rain": True}', '"rain": False, "wind": 7}')
+g = {"__name__": "check"}
+exec(compile(src, "main.py", "exec"), g)
+got = (g["city"], g["first_high"], g["rainy"], g["wind"])
+assert got == ("Lima", 22, ["Tue"], 7), f"With different data, got {got}"
+'''
+label = "Still right when the data changes"
+
+[[lessons]]
+id = "u17_errors_real"
+title = "raise, Logging and Hidden Errors"
+body = '''
+# Errors on purpose
+
+`raise` **causes** an error. It's how code says "I refuse to continue with this":
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError(f"Age can't be negative: {age}")
+    return age
+```
+
+So a `ValueError` isn't always a bug in the line that raised it. Often the real question is: **who passed in the bad value?** Look further *up* the traceback.
+
+## Custom errors
+
+```python
+class OutOfStockError(Exception):
+    pass
+```
+
+This makes a new kind of error with a clear name. `Exception` in the brackets means "it's a kind of error".
+
+## Errors that get swallowed
+
+```python
+try:
+    save_file()
+except Exception:
+    pass          # ❌ any problem disappears without a trace
+```
+
+If an app "does nothing" when you click, search it for `except`. You may find something like this. Show the error while you investigate:
+
+```python
+except Exception as error:
+    print("Couldn't save:", error)
+```
+
+## Logging
+
+Bigger programs use `logging` instead of `print` for messages about what's going on:
+
+```python
+import logging
+logging.basicConfig(level=logging.INFO)
+logging.info("Loading data")       # everyday news
+logging.warning("File is old")     # worth a look
+logging.error("Couldn't save")     # something failed
+```
+
+`level=` decides which messages you see. Change `INFO` to `DEBUG` to see more, or `WARNING` to see less. That's a handy one-word tweak!
+'''
+example = '''
+class NotEnoughMoneyError(Exception):
+    pass
+
+def pay(balance, price):
+    if price > balance:
+        raise NotEnoughMoneyError(f"need {price - balance} more")
+    return balance - price
+
+print("Left:", pay(50, 20))
+
+try:
+    pay(10, 25)
+except NotEnoughMoneyError as error:
+    print("Payment failed:", error)
+
+print("Still running!")
+'''
+example_note = "Remove the try and except lines (and un-indent pay) to see the error stop the program."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def check(n):
+    if n > 10:
+        raise ValueError("too big")
+    return n
+
+try:
+    print(check(5))
+    print(check(50))
+    print(check(7))
+except ValueError as e:
+    print("Oops:", e)
+'''
+choices = ["5\nOops: too big", "5\nOops: too big\n7", "Oops: too big", "5\n7"]
+answer = 0
+explain = "check(5) prints 5. check(50) raises the error, so Python jumps to except. check(7) never runs."
+
+[lessons.exercise]
+prompt = '''
+This function hides every problem by returning 0. Improve it:
+
+1. If `price` is negative, **raise** a `ValueError` with the message `Price can't be negative`
+2. If the text isn't a number, let Python's own `ValueError` happen
+3. Remove the `except` that hides errors
+
+```python
+read_price("4.50")    # 4.5
+read_price("-1")      # ValueError: Price can't be negative
+read_price("abc")     # ValueError
+```
+'''
+starter = '''
+def read_price(text):
+    try:
+        price = float(text)
+        return price
+    except Exception:
+        return 0
+'''
+solution = '''
+def read_price(text):
+    price = float(text)
+    if price < 0:
+        raise ValueError("Price can't be negative")
+    return price
+'''
+hints = ["Delete the try and except, and un-indent what was inside.", "if price < 0: raise ValueError(\"Price can't be negative\")"]
+[[lessons.exercise.tests]]
+code = 'assert read_price("4.50") == 4.5 and read_price("0") == 0'
+label = "Good prices still work"
+[[lessons.exercise.tests]]
+code = '''
+try:
+    read_price("-1")
+except ValueError as e:
+    assert str(e) == "Price can't be negative", f"The message was: {e}"
+else:
+    raise AssertionError("read_price('-1') should raise a ValueError")
+'''
+label = "Negative prices raise a clear ValueError"
+[[lessons.exercise.tests]]
+code = '''
+try:
+    read_price("abc")
+except ValueError:
+    pass
+else:
+    raise AssertionError("read_price('abc') should raise a ValueError, not hide it")
+'''
+label = "Bad text isn't hidden"
+
+[[lessons]]
+id = "u17_spotter"
+title = "Spotter's Guide: yield, async, match"
+body = '''
+# Recognise these, don't memorise them
+
+You may not write these for a long time. You only need to know **what they mean when you see them**.
+
+## `yield`: hand values over one at a time
+
+```python
+def countdown(n):
+    while n > 0:
+        yield n       # hand over n, then pause here
+        n -= 1
+
+for x in countdown(3):
+    print(x)          # 3, 2, 1
+```
+
+Like `return`, but the function carries on afterwards.
+
+## `async` and `await`: waiting without freezing
+
+```python
+async def get_page(url):
+    reply = await fetch(url)
+    return reply
+```
+
+Used for slow things like the internet. Read `await` as **"wait here, but let other work carry on"**. When editing, keep every `async` and `await` word where it is.
+
+## `match`: pick by pattern
+
+```python
+match command:
+    case "go":
+        start()
+    case "stop" | "quit":
+        end()
+    case _:
+        print("Unknown")
+```
+
+Like `if/elif/else`. `|` means "or", and `case _` means "anything else".
+
+## `:=` store and use at once
+
+```python
+if (n := len(name)) > 10:
+    print(n, "is too long")
+```
+
+## Regular expressions: text patterns
+
+```python
+import re
+re.findall(r"\d+", "Room 12, floor 3")   # ['12', '3']
+```
+
+`\d+` means "one or more digits". The `r"..."` tells Python to leave the `\` characters alone. These are hard to read for everyone, so test any change, or ask Claude to explain one.
+'''
+example = '''
+import re
+
+def even_numbers(limit):
+    for n in range(limit):
+        if n % 2 == 0:
+            yield n
+
+def describe(command):
+    match command:
+        case "go":
+            return "Starting"
+        case "stop" | "quit":
+            return "Ending"
+        case _:
+            return f"Don't know {command}"
+
+print(list(even_numbers(9)))
+for word in ["go", "quit", "dance"]:
+    print(describe(word))
+if (n := len("butterfly")) > 5:
+    print(n, "letters is a long word")
+print(re.findall(r"\d+", "Room 12, floor 3"))
+'''
+example_note = "Add a new case \"pause\" that returns \"Paused\", then add \"pause\" to the list so it gets used."
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+def letters():
+    yield "a"
+    yield "b"
+
+for x in letters():
+    print(x)
+print("done")
+'''
+choices = ["a\nb\ndone", "a\ndone", "['a', 'b']\ndone", "b\ndone"]
+answer = 0
+explain = "yield hands over \"a\", pauses, then hands over \"b\". The loop prints both, then \"done\"."
+
+[lessons.exercise]
+prompt = '''
+Add two commands to this `match`:
+
+- `"left"` and `"right"` should **both** return `Turning`
+- `"jump"` should return `Jumping`
+
+Everything else must keep working.
+'''
+starter = '''
+def act(command):
+    match command:
+        case "go":
+            return "Walking"
+        case "stop":
+            return "Standing still"
+        case _:
+            return "Unknown command"
+
+for c in ["go", "left", "right", "jump", "fly"]:
+    print(act(c))
+'''
+solution = '''
+def act(command):
+    match command:
+        case "go":
+            return "Walking"
+        case "stop":
+            return "Standing still"
+        case "left" | "right":
+            return "Turning"
+        case "jump":
+            return "Jumping"
+        case _:
+            return "Unknown command"
+
+for c in ["go", "left", "right", "jump", "fly"]:
+    print(act(c))
+'''
+hints = ["Copy one whole case (both lines), paste it above case _, and change it.", "One case can match two words: case \"left\" | \"right\":"]
+expected_output = '''
+Walking
+Turning
+Turning
+Jumping
+Unknown command
+'''
+[[lessons.exercise.tests]]
+code = 'assert act("stop") == "Standing still" and act("") == "Unknown command"'
+label = "The old commands still work"

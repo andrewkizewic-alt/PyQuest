@@ -1,0 +1,862 @@
+# Bug Hunt. Each "code" has exactly one bug; "fix" is the corrected version.
+# Tests make sure code fails and fix passes.
+
+[[items]]
+unit = 1
+title = "The Silent Greeting"
+goal = "Print Hello, friend!"
+code = '''
+print("Hello, friend!)
+'''
+fix = '''
+print("Hello, friend!")
+'''
+hint = "Every opening quote needs a closing quote."
+expected_output = "Hello, friend!"
+
+[[items]]
+unit = 1
+title = "Capital Trouble"
+goal = "Print two lines: Ready and Go!"
+code = '''
+print("Ready")
+Print("Go!")
+'''
+fix = '''
+print("Ready")
+print("Go!")
+'''
+hint = "Python is case-sensitive."
+expected_output = "Ready\nGo!"
+
+[[items]]
+unit = 1
+title = "Missing Bracket"
+goal = "Print the total of 5 + 7 after the word Total:"
+code = '''
+print("Total:", 5 + 7
+'''
+fix = '''
+print("Total:", 5 + 7)
+'''
+hint = "Count the opening and closing brackets."
+expected_output = "Total: 12"
+
+[[items]]
+unit = 2
+title = "Lost Variable"
+goal = "Print the player's name: Player: Zoe"
+code = '''
+player_name = "Zoe"
+print("Player:", playername)
+'''
+fix = '''
+player_name = "Zoe"
+print("Player:", player_name)
+'''
+hint = "Compare the variable name where it's created and where it's used."
+expected_output = "Player: Zoe"
+
+[[items]]
+unit = 2
+title = "The Literal Name"
+goal = "Print the city stored in the variable: I live in Rome"
+code = '''
+city = "Rome"
+print("I live in", "city")
+'''
+fix = '''
+city = "Rome"
+print("I live in", city)
+'''
+hint = "Quotes turn a variable name into plain text."
+expected_output = "I live in Rome"
+
+[[items]]
+unit = 3
+title = "Average Gone Wrong"
+goal = "Print the average of 4, 8 and 9 (should be 7.0)"
+code = '''
+a = 4
+b = 8
+c = 9
+average = a + b + c / 3
+print(average)
+'''
+fix = '''
+a = 4
+b = 8
+c = 9
+average = (a + b + c) / 3
+print(average)
+'''
+hint = "Division happens before addition."
+expected_output = "7.0"
+
+[[items]]
+unit = 3
+title = "Hours and Minutes"
+goal = "Convert 150 minutes into: 2 hours 30 minutes"
+code = '''
+total = 150
+hours = total / 60
+minutes = total % 60
+print(hours, "hours", minutes, "minutes")
+'''
+fix = '''
+total = 150
+hours = total // 60
+minutes = total % 60
+print(hours, "hours", minutes, "minutes")
+'''
+hint = "/ gives 2.5. Which operator gives a whole number?"
+expected_output = "2 hours 30 minutes"
+
+[[items]]
+unit = 4
+title = "Number Meets Text"
+goal = "Print: You are 30 years old"
+code = '''
+age = 30
+print("You are " + age + " years old")
+'''
+fix = '''
+age = 30
+print("You are " + str(age) + " years old")
+'''
+hint = "You can't + a string and an int."
+expected_output = "You are 30 years old"
+
+[[items]]
+unit = 4
+title = "Forgotten f"
+goal = "Print: Score: 42"
+code = '''
+score = 42
+print("Score: {score}")
+'''
+fix = '''
+score = 42
+print(f"Score: {score}")
+'''
+hint = "What makes Python fill in the {braces}?"
+expected_output = "Score: 42"
+
+[[items]]
+unit = 4
+title = "Shouting Into the Void"
+goal = "Print the name in capitals: ADA"
+code = '''
+name = "ada"
+name.upper()
+print(name)
+'''
+fix = '''
+name = "ada"
+name = name.upper()
+print(name)
+'''
+hint = "String methods return a new string. They don't change the original."
+expected_output = "ADA"
+
+[[items]]
+unit = 5
+title = "Adding Text"
+goal = "Ask for two numbers and print their sum (3 and 4 → 7)"
+code = '''
+a = input("First? ")
+b = input("Second? ")
+print(a + b)
+'''
+fix = '''
+a = int(input("First? "))
+b = int(input("Second? "))
+print(a + b)
+'''
+hint = "input() always gives you a string."
+inputs = ["3", "4"]
+expected_output = "First? 3\nSecond? 4\n7"
+
+[[items]]
+unit = 6
+title = "Assignment or Comparison?"
+goal = "Print Match! when the password is correct"
+code = '''
+password = "open123"
+if password = "open123":
+    print("Match!")
+'''
+fix = '''
+password = "open123"
+if password == "open123":
+    print("Match!")
+'''
+hint = "One = stores. What compares?"
+expected_output = "Match!"
+
+[[items]]
+unit = 6
+title = "Grades Upside Down"
+goal = "Print the grade for 95. It should be A"
+code = '''
+score = 95
+if score >= 50:
+    print("C")
+elif score >= 70:
+    print("B")
+elif score >= 90:
+    print("A")
+'''
+fix = '''
+score = 95
+if score >= 90:
+    print("A")
+elif score >= 70:
+    print("B")
+elif score >= 50:
+    print("C")
+'''
+hint = "Only the first true branch runs. Which condition should be checked first?"
+expected_output = "A"
+
+[[items]]
+unit = 6
+title = "Weekend Detector"
+goal = "Print Weekday for Monday (and Weekend only for Saturday/Sunday)"
+code = '''
+day = "Monday"
+if day == "Saturday" or "Sunday":
+    print("Weekend")
+else:
+    print("Weekday")
+'''
+fix = '''
+day = "Monday"
+if day == "Saturday" or day == "Sunday":
+    print("Weekend")
+else:
+    print("Weekday")
+'''
+hint = "Each side of or must be a complete comparison."
+expected_output = "Weekday"
+
+[[items]]
+unit = 7
+title = "The Endless Countdown"
+goal = "Count down 3, 2, 1"
+code = '''
+n = 3
+while n > 0:
+    print(n)
+'''
+fix = '''
+n = 3
+while n > 0:
+    print(n)
+    n -= 1
+'''
+hint = "What makes the condition eventually False?"
+expected_output = "3\n2\n1"
+
+[[items]]
+unit = 7
+title = "Off By One"
+goal = "Print the numbers 1 to 5"
+code = '''
+for i in range(1, 5):
+    print(i)
+'''
+fix = '''
+for i in range(1, 6):
+    print(i)
+'''
+hint = "range stops BEFORE the second number."
+expected_output = "1\n2\n3\n4\n5"
+
+[[items]]
+unit = 7
+title = "Resetting Total"
+goal = "Add up 1 to 4 and print 10"
+code = '''
+for n in range(1, 5):
+    total = 0
+    total += n
+print(total)
+'''
+fix = '''
+total = 0
+for n in range(1, 5):
+    total += n
+print(total)
+'''
+hint = "Where should the total start? Once, or every time round?"
+expected_output = "10"
+
+[[items]]
+unit = 8
+title = "Sorted Into Nothing"
+goal = "Print the sorted list [1, 2, 3]"
+code = '''
+nums = [3, 1, 2]
+nums = nums.sort()
+print(nums)
+'''
+fix = '''
+nums = [3, 1, 2]
+nums.sort()
+print(nums)
+'''
+hint = "What does list.sort() return?"
+expected_output = "[1, 2, 3]"
+
+[[items]]
+unit = 8
+title = "Skipping the First"
+goal = "Print every fruit: apple, banana, cherry (one per line)"
+code = '''
+fruits = ["apple", "banana", "cherry"]
+for i in range(1, len(fruits)):
+    print(fruits[i])
+'''
+fix = '''
+fruits = ["apple", "banana", "cherry"]
+for i in range(0, len(fruits)):
+    print(fruits[i])
+'''
+hint = "Lists start at index 0."
+expected_output = "apple\nbanana\ncherry"
+
+[[items]]
+unit = 9
+title = "Counting Crash"
+goal = "Count letters in 'aab' and print {'a': 2, 'b': 1}"
+code = '''
+counts = {}
+for ch in "aab":
+    counts[ch] = counts[ch] + 1
+print(counts)
+'''
+fix = '''
+counts = {}
+for ch in "aab":
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts)
+'''
+hint = "The first time a letter appears, it isn't in the dict yet."
+expected_output = "{'a': 2, 'b': 1}"
+
+[[items]]
+unit = 10
+title = "Printed, Not Returned"
+goal = "square(n) must RETURN n squared, and the program prints 25"
+code = '''
+def square(n):
+    print(n * n)
+
+result = square(5)
+print(result)
+'''
+fix = '''
+def square(n):
+    return n * n
+
+result = square(5)
+print(result)
+'''
+hint = "A function without return gives back None."
+expected_output = "25"
+[[items.tests]]
+code = 'assert square(3) == 9'
+label = "square(3) returns 9"
+
+[[items]]
+unit = 10
+title = "Missing Argument"
+goal = "Print: Hello, Ana!"
+code = '''
+def greet(name):
+    return f"Hello, {name}!"
+
+print(greet())
+'''
+fix = '''
+def greet(name):
+    return f"Hello, {name}!"
+
+print(greet("Ana"))
+'''
+hint = "The function needs a name passed in."
+expected_output = "Hello, Ana!"
+
+[[items]]
+unit = 10
+title = "Early Exit"
+goal = "has_even(nums) returns True if ANY number is even"
+code = '''
+def has_even(nums):
+    for n in nums:
+        if n % 2 == 0:
+            return True
+        else:
+            return False
+    return False
+
+print(has_even([1, 3, 4]))
+'''
+fix = '''
+def has_even(nums):
+    for n in nums:
+        if n % 2 == 0:
+            return True
+    return False
+
+print(has_even([1, 3, 4]))
+'''
+hint = "return ends the function. Should it give up after checking only the first number?"
+expected_output = "True"
+[[items.tests]]
+code = 'assert has_even([2]) and not has_even([1, 3]) and has_even([1, 3, 5, 8])'
+label = "Works for several lists"
+
+[[items]]
+unit = 11
+title = "The Swallowed Error"
+goal = "safe_int(text) returns the number, or None if it isn't one"
+code = '''
+def safe_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        return 0
+
+print(safe_int("12"), safe_int("hi"))
+'''
+fix = '''
+def safe_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+print(safe_int("12"), safe_int("hi"))
+'''
+hint = "Read the goal carefully: what should come back for bad input?"
+expected_output = "12 None"
+
+[[items]]
+unit = 13
+title = "Forgot Self"
+goal = "The counter goes up when you click: prints 2"
+code = '''
+class Clicker:
+    def __init__(self):
+        self.count = 0
+
+    def click():
+        self.count += 1
+
+c = Clicker()
+c.click()
+c.click()
+print(c.count)
+'''
+fix = '''
+class Clicker:
+    def __init__(self):
+        self.count = 0
+
+    def click(self):
+        self.count += 1
+
+c = Clicker()
+c.click()
+c.click()
+print(c.count)
+'''
+hint = "Every method's first parameter is…?"
+expected_output = "2"
+
+[[items]]
+unit = 13
+title = "Shared Basket"
+goal = "Each basket starts empty: prints [] then ['apple']"
+code = '''
+class Basket:
+    items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+a = Basket()
+b = Basket()
+b.add("apple")
+print(a.items)
+print(b.items)
+'''
+fix = '''
+class Basket:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+a = Basket()
+b = Basket()
+b.add("apple")
+print(a.items)
+print(b.items)
+'''
+hint = "A list created at class level is shared by every object. Create it in __init__ instead."
+expected_output = "[]\n['apple']"
+
+[[items]]
+unit = 14
+title = "Mutating While Looping"
+goal = "Remove the negative numbers: prints [3, 5]"
+code = '''
+nums = [-1, -2, 3, -4, 5]
+for n in nums:
+    if n < 0:
+        nums.remove(n)
+print(nums)
+'''
+fix = '''
+nums = [-1, -2, 3, -4, 5]
+nums = [n for n in nums if n >= 0]
+print(nums)
+'''
+hint = "Removing items from a list while looping over it skips items. Build a new list instead."
+expected_output = "[3, 5]"
+
+[[items]]
+unit = 4
+title = "The Apostrophe"
+goal = "Print: I don't have a clue"
+code = '''
+print('I don't have a clue')
+'''
+fix = '''
+print("I don't have a clue")
+'''
+hint = "Which quote does Python think ends the text?"
+expected_output = "I don't have a clue"
+
+[[items]]
+unit = 16
+title = "The New Menu Item"
+goal = "Someone added cake to the menu. Print: 3 items"
+code = '''
+menu = {
+    "tea": 2,
+    "coffee": 3
+    "cake": 4,
+}
+print(len(menu), "items")
+'''
+fix = '''
+menu = {
+    "tea": 2,
+    "coffee": 3,
+    "cake": 4,
+}
+print(len(menu), "items")
+'''
+hint = "The line above a new item needs something at its end."
+expected_output = "3 items"
+
+[[items]]
+unit = 16
+title = "The Silent Comma"
+goal = "There should be 3 colors. Print: 3"
+code = '''
+colors = [
+    "red",
+    "green"
+    "blue",
+]
+print(len(colors))
+'''
+fix = '''
+colors = [
+    "red",
+    "green",
+    "blue",
+]
+print(len(colors))
+'''
+hint = "No error this time, but Python glued two words together."
+expected_output = "3"
+
+[[items]]
+unit = 16
+title = "Half-Finished Rename"
+goal = "player was renamed to hero. Print: Zoe has 3 lives"
+code = '''
+hero = "Zoe"
+lives = 3
+print(f"{player} has {lives} lives")
+'''
+fix = '''
+hero = "Zoe"
+lives = 3
+print(f"{hero} has {lives} lives")
+'''
+hint = "One place still uses the old name."
+expected_output = "Zoe has 3 lives"
+
+[[items]]
+unit = 17
+title = "The Eager Button"
+goal = "Nothing should happen until the click. Print: Ready, then Saved"
+code = '''
+def save():
+    print("Saved")
+
+on_click = save()
+print("Ready")
+on_click()
+'''
+fix = '''
+def save():
+    print("Saved")
+
+on_click = save
+print("Ready")
+on_click()
+'''
+hint = "Brackets run a function right now."
+expected_output = "Ready\nSaved"
+
+[[items]]
+unit = 17
+title = "List or Dictionary?"
+goal = "Print the first user's name: Ana"
+code = '''
+reply = {"users": [{"name": "Ana"}, {"name": "Ben"}]}
+print(reply["users"]["name"])
+'''
+fix = '''
+reply = {"users": [{"name": "Ana"}, {"name": "Ben"}]}
+print(reply["users"][0]["name"])
+'''
+hint = "users is a list. Which item do you want from it?"
+expected_output = "Ana"
+
+[[items]]
+unit = 17
+title = "Nobody Home"
+goal = "Unknown ids should say: Guest"
+code = '''
+users = {"a1": "ana"}
+
+def display_name(user_id):
+    return users.get(user_id).title()
+'''
+fix = '''
+users = {"a1": "ana"}
+
+def display_name(user_id):
+    return users.get(user_id, "guest").title()
+'''
+hint = "What does .get() give back when the key is missing?"
+[[items.tests]]
+code = 'assert display_name("a1") == "Ana"'
+label = "Known user"
+[[items.tests]]
+code = 'assert display_name("zz") == "Guest"'
+label = "Unknown user is Guest"
+
+[[items]]
+unit = 17
+title = "Property Problem"
+goal = "Print the total: 15"
+code = '''
+class Cart:
+    def __init__(self, prices):
+        self.prices = prices
+
+    @property
+    def total(self):
+        return sum(self.prices)
+
+print(Cart([5, 10]).total())
+'''
+fix = '''
+class Cart:
+    def __init__(self, prices):
+        self.prices = prices
+
+    @property
+    def total(self):
+        return sum(self.prices)
+
+print(Cart([5, 10]).total)
+'''
+hint = "@property means you use it without something."
+expected_output = "15"
+
+[[items]]
+unit = 18
+title = "Spoiled Defaults"
+goal = "Changing one player's settings must not change the defaults."
+code = '''
+DEFAULTS = {"volume": 5}
+
+def settings_for(volume):
+    settings = DEFAULTS
+    settings["volume"] = volume
+    return settings
+'''
+fix = '''
+DEFAULTS = {"volume": 5}
+
+def settings_for(volume):
+    settings = DEFAULTS.copy()
+    settings["volume"] = volume
+    return settings
+'''
+hint = "settings = DEFAULTS doesn't make a new dictionary."
+[[items.tests]]
+code = 'assert settings_for(9) == {"volume": 9}'
+label = "Returns the new setting"
+[[items.tests]]
+code = '''
+settings_for(9)
+assert DEFAULTS == {"volume": 5}, "DEFAULTS was changed"
+'''
+label = "DEFAULTS is untouched"
+
+[[items]]
+unit = 18
+title = "Broken Settings"
+goal = "Load the settings and print: True"
+code = '''
+import json
+text = '{"sound": True}'
+print(json.loads(text)["sound"])
+'''
+fix = '''
+import json
+text = '{"sound": true}'
+print(json.loads(text)["sound"])
+'''
+hint = "JSON spells this word differently from Python."
+expected_output = "True"
+
+[[items]]
+unit = 19
+title = "The Dead Button"
+goal = "Clicking the button should change the label to: Hello!"
+code = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+
+app = QApplication([])
+label = QLabel("...")
+button = QPushButton("Greet")
+
+def greet():
+    label.setText("Hello!")
+
+button.clicked.connect(greet())
+'''
+fix = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+
+app = QApplication([])
+label = QLabel("...")
+button = QPushButton("Greet")
+
+def greet():
+    label.setText("Hello!")
+
+button.clicked.connect(greet)
+'''
+hint = "The function runs too early. What makes a function run right now?"
+[[items.tests]]
+code = 'assert label.text() == "...", "The label changed before the click"'
+label = "Nothing happens before the click"
+[[items.tests]]
+code = '''
+button.click()
+assert label.text() == "Hello!"
+'''
+label = "Clicking says Hello!"
+
+[[items]]
+unit = 19
+title = "The Stuck Counter"
+goal = "Each click should show the new count."
+code = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+
+app = QApplication([])
+
+class Counter:
+    def __init__(self):
+        self.count = 0
+        self.label = QLabel("0")
+        self.button = QPushButton("Add")
+        self.button.clicked.connect(self.add)
+
+    def add(self):
+        self.count += 1
+'''
+fix = '''
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+
+app = QApplication([])
+
+class Counter:
+    def __init__(self):
+        self.count = 0
+        self.label = QLabel("0")
+        self.button = QPushButton("Add")
+        self.button.clicked.connect(self.add)
+
+    def add(self):
+        self.count += 1
+        self.label.setText(str(self.count))
+'''
+hint = "The number goes up, but who tells the label?"
+[[items.tests]]
+code = '''
+c = Counter()
+c.button.click()
+c.button.click()
+assert c.label.text() == "2", f"The label says {c.label.text()!r}"
+'''
+label = "Two clicks show 2"
+
+[[items]]
+unit = 19
+title = "Text Plus Number"
+goal = "Typing 4 and clicking should show: 5"
+code = '''
+from PySide6.QtWidgets import QApplication, QLabel, QLineEdit
+
+app = QApplication([])
+box = QLineEdit()
+result = QLabel("")
+
+def add_one():
+    result.setText(str(box.text() + 1))
+'''
+fix = '''
+from PySide6.QtWidgets import QApplication, QLabel, QLineEdit
+
+app = QApplication([])
+box = QLineEdit()
+result = QLabel("")
+
+def add_one():
+    result.setText(str(int(box.text()) + 1))
+'''
+hint = "What type does box.text() give you?"
+[[items.tests]]
+code = '''
+box.setText("4")
+add_one()
+assert result.text() == "5"
+'''
+label = "4 becomes 5"

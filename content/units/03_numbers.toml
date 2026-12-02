@@ -1,0 +1,270 @@
+id = "numbers"
+number = 3
+title = "Numbers & Operators"
+icon = "🔢"
+description = "Make Python your calculator: arithmetic, whole-number division, remainders, powers, and the order Python does things in."
+
+[[lessons]]
+id = "u3_arithmetic"
+title = "Python as a Calculator"
+body = '''
+# Arithmetic operators
+
+```python
+print(7 + 2)    # 9    add
+print(7 - 2)    # 5    subtract
+print(7 * 2)    # 14   multiply
+print(7 / 2)    # 3.5  divide
+```
+
+Notice `/` **always gives a float**, even when it divides evenly:
+
+```python
+print(10 / 2)   # 5.0, not 5
+```
+
+## Mixing ints and floats
+
+If either side is a float, the answer is a float:
+
+```python
+print(3 + 1.5)  # 4.5
+```
+
+## Shortcuts for updating
+
+These are so common they have shortcuts:
+
+```python
+score = 10
+score += 5    # same as score = score + 5
+score -= 2    # same as score = score - 2
+score *= 3    # same as score = score * 3
+print(score)  # 39
+```
+'''
+example = '''
+price = 4.50
+quantity = 3
+total = price * quantity
+print("Total:", total)
+
+wallet = 20
+wallet -= total
+print("Left in wallet:", wallet)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+x = 10
+x += 5
+x *= 2
+print(x)
+'''
+choices = ["30", "20", "25", "15"]
+answer = 0
+explain = "x starts at 10, += 5 makes it 15, then *= 2 makes it 30."
+
+[lessons.exercise]
+prompt = '''
+A pizza costs `12.5` and you're buying `3` of them, plus a delivery fee of `4`.
+
+Create variables `pizza_price`, `pizzas`, `delivery`, and calculate `total` using them.
+
+Print:
+```
+Total: 41.5
+```
+'''
+starter = '''
+pizza_price = 12.5
+pizzas = 3
+delivery = 4
+
+'''
+solution = '''
+pizza_price = 12.5
+pizzas = 3
+delivery = 4
+total = pizza_price * pizzas + delivery
+print("Total:", total)
+'''
+hints = ["Multiply the price by the number of pizzas, then add delivery.", "total = pizza_price * pizzas + delivery"]
+expected_output = "Total: 41.5"
+[[lessons.exercise.tests]]
+code = 'assert total == 41.5'
+label = "total is 41.5"
+
+[[lessons]]
+id = "u3_floor_mod"
+title = "Division, Remainders & Powers"
+body = '''
+# Three more operators
+
+## `//` floor division
+
+Divides and **throws away the decimal part**, giving a whole number:
+
+```python
+print(17 // 5)   # 3
+```
+
+## `%` modulo (remainder)
+
+Gives what's **left over** after dividing:
+
+```python
+print(17 % 5)    # 2   (17 = 5*3 + 2)
+```
+
+Modulo is surprisingly useful:
+
+- `n % 2 == 0` tells you if `n` is **even**
+- `minutes % 60` gives leftover minutes after taking out whole hours
+
+## `**` power
+
+```python
+print(2 ** 3)    # 8   (2 × 2 × 2)
+print(9 ** 0.5)  # 3.0 (square root!)
+```
+
+> 💡 `//` and `%` are a team: `//` says "how many whole times", `%` says "what's left over".
+'''
+example = '''
+total_minutes = 135
+hours = total_minutes // 60
+minutes = total_minutes % 60
+print(total_minutes, "minutes is", hours, "hours and", minutes, "minutes")
+
+print("Is 7 even?", 7 % 2 == 0)
+print("2 to the power 10 is", 2 ** 10)
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+print(20 // 6, 20 % 6)
+'''
+choices = ["3 2", "3.33 2", "3 3", "2 3"]
+answer = 0
+explain = "6 goes into 20 three whole times (18), leaving 2."
+
+[lessons.exercise]
+prompt = '''
+You have `100` sweets to share equally between `7` kids.
+
+- `each` = how many whole sweets each kid gets
+- `left_over` = how many sweets are left
+
+Print:
+```
+Each kid gets 14
+Left over: 2
+```
+'''
+starter = '''
+sweets = 100
+kids = 7
+
+'''
+solution = '''
+sweets = 100
+kids = 7
+each = sweets // kids
+left_over = sweets % kids
+print("Each kid gets", each)
+print("Left over:", left_over)
+'''
+hints = ["Use // for the whole number and % for the remainder.", "each = sweets // kids"]
+expected_output = '''
+Each kid gets 14
+Left over: 2
+'''
+must_use = [{ text = "//", why = "Uses // floor division" }, { text = "%", why = "Uses % for the remainder" }]
+
+[[lessons]]
+id = "u3_order"
+title = "Order of Operations"
+body = '''
+# Which happens first?
+
+Python follows the same order as maths (sometimes called BODMAS or PEMDAS):
+
+1. `( )` brackets first
+2. `**` powers
+3. `*  /  //  %` multiply and divide (left to right)
+4. `+  -` add and subtract (left to right)
+
+```python
+print(2 + 3 * 4)     # 14, not 20
+print((2 + 3) * 4)   # 20
+```
+
+## When in doubt, use brackets
+
+Brackets make your intention obvious, even when they're not strictly needed:
+
+```python
+average = (a + b + c) / 3
+```
+
+Without the brackets, only `c` would be divided by 3, which is a classic bug!
+
+## Rounding
+
+`round()` tidies up long decimals:
+
+```python
+print(round(3.14159, 2))   # 3.14
+print(round(2.7))          # 3
+```
+'''
+example = '''
+a = 70
+b = 85
+c = 90
+
+wrong = a + b + c / 3
+right = (a + b + c) / 3
+
+print("Without brackets:", wrong)
+print("With brackets:", right)
+print("Rounded:", round(right, 1))
+'''
+
+[lessons.quiz]
+question = "What does this print?"
+code = '''
+print(10 - 2 * 3)
+'''
+choices = ["4", "24", "-4", "6"]
+answer = 0
+explain = "Multiplication happens first: 2 * 3 = 6, then 10 - 6 = 4."
+
+[lessons.exercise]
+prompt = '''
+Convert a temperature from Celsius to Fahrenheit with the formula:
+
+**F = C × 9 ÷ 5 + 32**
+
+Set `celsius = 25`, calculate `fahrenheit`, and print:
+```
+25 C is 77.0 F
+```
+'''
+starter = '''
+celsius = 25
+
+'''
+solution = '''
+celsius = 25
+fahrenheit = celsius * 9 / 5 + 32
+print(celsius, "C is", fahrenheit, "F")
+'''
+hints = ["Multiply and divide happen before adding, so you may not even need brackets here.", "fahrenheit = celsius * 9 / 5 + 32"]
+expected_output = "25 C is 77.0 F"
+[[lessons.exercise.tests]]
+code = 'assert fahrenheit == 77.0'
+label = "fahrenheit is 77.0"
